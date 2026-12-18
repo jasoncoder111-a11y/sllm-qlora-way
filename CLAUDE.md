@@ -56,7 +56,7 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 - 데이터와 산출물(어댑터, 체크포인트, 예측)은 Drive가 정본. Git에는 코드·설정·채점기·기록·작은 metrics JSON만.
 - 데이터 형식: `src/sqw/data.py` 머리말. 모든 예제에 `group`(원천 단위)을 둔다. 분할·누수 검사는 group 기준.
 - 토큰·비밀번호·개인정보를 파일이나 커밋에 넣지 않는다. HF 토큰은 Colab 보안 비밀(`HF_TOKEN`)에만.
-- 라벨은 사용자가 승인하기 전까지 초안이다. AI가 만든 정답은 `meta.source: ai_draft`, `meta.generator: <모델>`로 표시한다. 생성 모델 약관(예: 출력으로 경쟁 모델 개발 금지)을 PROJECT.md G2에 적는다.
+- 라벨은 사용자가 승인하기 전까지 초안이다. 승인 규칙(예: AI 3개 중 2개 합의는 정답, 나머지는 사람 검수)은 PROJECT.md에 프로젝트별로 적는다. 정답마다 `meta.source`(`ai_draft` / `ai_consensus` / `human`)와 `meta.generator`(모델 또는 표)를 남긴다. AI 합의 정답도 일부 표본을 사람이 확인하고, 검수자끼리 공통 항목으로 일치율을 잰다. 생성 모델 약관(예: 출력으로 경쟁 모델 개발 금지)을 PROJECT.md G2에 적는다.
 - 평가 예제에는 `meta.category`(필요하면 difficulty, edge_case)를 둔다. `sqw.score --by category`로 유형별 점수를 본다.
 - 프롬프트는 고정 지침을 앞(system), 바뀌는 발췌·질문을 뒤(user)에 둔다.
 

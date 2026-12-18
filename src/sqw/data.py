@@ -5,7 +5,7 @@
 - 마지막 메시지는 assistant(정답)여야 한다. 손실은 마지막 assistant 내용에만 건다.
 - group: 같은 원천(문서·사건·고객 등)에서 나온 예제 묶음. 분할과 누수 검사의 단위.
 - meta (선택, dict): 평가 예제는 category·difficulty·edge_case를 둔다(`sqw.score --by category`).
-  AI가 만든 정답은 source="ai_draft", generator="<모델 이름>"을 둔다(약관 확인용, 교재 p.163).
+  정답 출처는 source="ai_draft"|"ai_consensus"|"human", generator="<모델 이름 또는 표>"(약관 확인용, 교재 p.163).
 - 프롬프트는 바뀌지 않는 지침을 앞(system)에, 바뀌는 발췌·질문을 뒤(user)에 둔다(prefix caching, 교재 p.250).
 """
 from __future__ import annotations

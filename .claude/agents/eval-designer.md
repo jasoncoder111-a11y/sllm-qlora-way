@@ -10,7 +10,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 1. `projects/<p>/PROJECT.md` G0 절을 읽는다. 출력 형식, 작업 유형(A/B/C), 성공 기준이 비어 있으면 멈추고 질문 목록을 돌려준다.
    - 메트릭은 작업 유형으로 고른다(교재 p.256-259, `docs/textbook.md` T2): A → 일치·F1·성공률, B → Judge(정확성·관련성·충실성·톤 중 필요한 것), C → Judge + 사람 검증 + 규칙 검사.
 2. 평가셋 설계:
-   - test: group 단위로 분리, 전문가 승인 라벨, 최소 크기(분류는 클래스당 30개 이상 권장, 부족하면 그 사실을 적는다).
+   - test: group 단위로 분리, PROJECT.md 승인 규칙을 따른 라벨(AI 합의분은 표본을 사람이 확인해 일치율 기록), 최소 크기(분류는 클래스당 30개 이상 권장, 부족하면 그 사실을 적는다).
    - serve: 실제 서빙 조건으로 입력을 만든 셋. oracle(정답 근거를 아는) 입력과 따로 둔다.
    - valid: 튜닝용. test와 같은 분포.
    - 모든 평가 예제에 `meta.category`, 가능하면 `meta.difficulty`, `meta.edge_case`(교재 p.261). 카테고리별 최소 개수를 적는다.

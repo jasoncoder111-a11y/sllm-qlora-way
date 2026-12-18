@@ -11,7 +11,7 @@ CELLS = [
 결과는 모두 Drive `sqw/<PROJECT>/runs/<RUN_ID>/`에 남습니다. 끝나면 9번 셀 출력을 Claude에게 붙여 넣거나, Drive 동기화 폴더를 Claude가 읽게 하세요."""),
     ("code", """# 1. 설정
 PROJECT = "_template"          # projects/ 아래 폴더 이름
-RUN_ID = "r000-smoke"          # projects/<PROJECT>/runs/<RUN_ID>.yaml
+RUN_ID = "r000-smoke"          # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하면 학습 없이 추론만)
 GIT_REF = "main"               # 재현하려면 커밋 SHA로 고정
 SMOKE_STEPS = 0                # 0이면 본 학습. 처음 한 번은 8로 시험
 TIME_BUDGET_MIN = 600          # 이 시간이 지나면 저장 후 멈춤 (무료 세션 최대 12시간)
@@ -54,10 +54,14 @@ print(sorted(p.name for p in pathlib.Path(RUN_DIR, "checkpoints").glob("checkpoi
     ("code", """# 7. 학습 (끊기면 이 셀만 다시 실행하면 이어감)
 CFG = f"/content/sqw/projects/{PROJECT}/runs/{RUN_ID}.yaml"
 extra = f"--max_steps {SMOKE_STEPS}" if SMOKE_STEPS else ""
-!cd /content/sqw && python -m sqw.train --config {CFG} --run_dir {RUN_DIR} --project_root {PROJ_DIR} --time_budget_min {TIME_BUDGET_MIN} {extra}
+if RUN_ID.startswith("b0-"):
+    print("베이스라인 run: 학습 건너뜀")
+else:
+    !cd /content/sqw && python -m sqw.train --config {CFG} --run_dir {RUN_DIR} --project_root {PROJ_DIR} --time_budget_min {TIME_BUDGET_MIN} {extra}
 """),
     ("code", """# 8. 추론 (채점은 로컬에서 Claude가 sqw.score로)
 import os
+CFG = f"/content/sqw/projects/{PROJECT}/runs/{RUN_ID}.yaml"
 adapter = f"{RUN_DIR}/adapter"
 for sp in PREDICT_SPLITS:
     a = f"--adapter {adapter}" if os.path.isdir(adapter) else ""

@@ -1,0 +1,13 @@
+# EXAONE-3.5-7.8B-Instruct (LG AI연구원). 약 7.8B, 32층 / 4,096, 어휘 102,400, 32K. 한국어·영어.
+# 라이선스 EXAONE AI Model License 1.1-NC: 비상업 연구용만. 업무 배포 전 라이선스 확인 필수.
+model:
+  key: exaone3.5-7.8b
+  family: exaone3.5
+  id: LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct  # 원본 fp32 31GB → 로드 때 4bit (약 4.9GB)
+  license: EXAONE-1.1-NC
+  trust_remote_code: true
+  revision: 553ea250b9a5317231459279d5847d6cf955b9aa   # "Transformers v5" 대응판. 원격 코드 고정
+  lora_targets: [q_proj, k_proj, v_proj, out_proj, c_fc_0, c_fc_1, c_proj]
+  colab_t4:
+    max_seq_len: 4096        # 파일럿 T-A 4096, 2에폭 92스텝 (test AUC 0.976, F1 0.838)
+  notes: 종료 토큰 [|endofturn|]. 추론 모드 없음(enable_thinking 넣지 말 것)

@@ -48,3 +48,19 @@ def test_last_checkpoint_skips_incomplete(tmp_path):
     assert runstate.last_checkpoint(tmp_path).name == "checkpoint-10"
     runstate.write_status(tmp_path, state="running", step=10)
     assert json.loads((tmp_path / "status.json").read_text())["step"] == 10
+
+
+def test_model_presets_merge():
+    from pathlib import Path
+
+    from sqw.config import load_config
+    from sqw.models import chat_kwargs, lora_targets, model_cfg
+
+    root = Path(__file__).resolve().parents[1] / "projects" / "_template" / "runs"
+    q = load_config(root / "b0-qwen3-8b.yaml")
+    assert model_cfg(q)["family"] == "qwen3" and chat_kwargs(q) == {"enable_thinking": False}
+    assert q["lora"]["r"] == 16 and "o_proj" in lora_targets(q)
+    e = load_config(root / "b0-exaone3.5-7.8b.yaml")
+    assert model_cfg(e)["trust_remote_code"] and model_cfg(e)["revision"].startswith("553ea250")
+    g = load_config(root / "b0-gemma4-e4b.yaml")
+    assert "language_model" in lora_targets(g)

@@ -15,12 +15,11 @@ import torch
 
 from .config import load_config, resolve
 from .data import read_jsonl
-from .train import compute_dtype, render
+from . import models
+from .train import render
 
 
 def main(argv=None) -> int:
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--split", default="test", help="config data의 키(test, valid, serve 등)")
@@ -44,25 +43,19 @@ def main(argv=None) -> int:
     if not todo:
         return 0
 
-    trc = cfg.get("trust_remote_code", False)
-    tok = AutoTokenizer.from_pretrained(a.adapter or cfg["base_model"], trust_remote_code=trc)
-    kw = {"dtype": compute_dtype()}
-    if cfg.get("quant", {}).get("load_in_4bit", True) and torch.cuda.is_available():
-        kw["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=compute_dtype())
-        kw["device_map"] = {"": 0}
-    model = AutoModelForCausalLM.from_pretrained(cfg["base_model"], trust_remote_code=trc, **kw)
+    model, _ = models.load_base(cfg)
+    tok = models.load_tokenizer(cfg)
     if a.adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, a.adapter)
     model.eval()
     gen = cfg.get("generate", {})
     max_new = a.max_new_tokens or gen.get("max_new_tokens", 256)
+    ck = models.chat_kwargs(cfg)
 
     with out.open("a", encoding="utf-8") as f:
         for r in todo:
-            prompt = render(tok, r["messages"][:-1], add_generation_prompt=True)
+            prompt = render(tok, r["messages"][:-1], add_generation_prompt=True, **ck)
             ids = tok(prompt, return_tensors="pt", add_special_tokens=False).to(model.device)
             t0 = time.time()
             with torch.no_grad():

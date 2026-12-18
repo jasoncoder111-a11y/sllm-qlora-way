@@ -1,4 +1,4 @@
-"""설정 로더. run 설정은 `extends`로 프로젝트 base 설정을 상속하고 일부만 덮어쓴다."""
+"""설정 로더. run 설정은 `extends`(문자열 또는 목록)로 base 설정과 모델 프리셋을 상속하고 일부만 덮어쓴다."""
 from __future__ import annotations
 
 import copy
@@ -22,9 +22,13 @@ def load_config(path: str | Path) -> dict[str, Any]:
     """YAML을 읽고 `extends` 체인을 따라 병합한다. 상대 경로는 해당 파일 기준."""
     path = Path(path).resolve()
     cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    parent = cfg.pop("extends", None)
-    if parent:
-        cfg = _merge(load_config(path.parent / parent), cfg)
+    parents = cfg.pop("extends", None) or []
+    if isinstance(parents, str):
+        parents = [parents]
+    base: dict = {}
+    for parent in parents:  # 앞에서부터 병합, 마지막이 이김. 이 파일 내용이 최종
+        base = _merge(base, load_config(path.parent / parent))
+    cfg = _merge(base, cfg)
     cfg.setdefault("_source", str(path))
     return cfg
 

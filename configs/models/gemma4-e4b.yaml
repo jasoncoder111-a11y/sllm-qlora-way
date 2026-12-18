@@ -1,0 +1,14 @@
+# Gemma 4 E4B (Google, Apache-2.0). 실효 약 4B, 층별 임베딩 포함 약 8B. 42층 / 2,560, 어휘 262,144, 128K.
+model:
+  key: gemma4-e4b
+  family: gemma4
+  id: google/gemma-4-E4B-it-qat-q4_0-unquantized   # QAT 원본(bf16 15.9GB) → 로드 때 4bit NF4
+  license: Apache-2.0
+  ple_offload: auto          # T4(<20GiB)면 embed_tokens_per_layer(5.25GiB)를 CPU에
+  # 언어 모델 층의 attention·MLP에만 LoRA (비전·오디오 제외)
+  lora_targets: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$'
+  colab_t4:                  # 파일럿 실측
+    max_seq_len: 2048
+    sec_per_step: 5.1        # 유효 배치 8, 2026-12-16
+    peak_mem_gb: 9.3
+  notes: prepare_model_for_kbit_training 금지(임베딩 fp32 변환으로 OOM, 파일럿 I4)

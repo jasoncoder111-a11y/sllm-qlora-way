@@ -24,6 +24,7 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 | `.claude/skills/` | 반복 절차 6개 (`/new-project`, `/freeze-eval`, `/build-dataset`, `/colab-kit`, `/log-run`, `/next-experiment`) |
 | `.claude/agents/` | 서브에이전트 5개 (eval-designer, data-curator, leakage-auditor, experiment-analyst, colab-doctor) |
 | `.mcp.json`, `docs/mcp.md` | Hugging Face MCP, Drive 연결 방법 |
+| `configs/models/`, `docs/models.md` | 대상 모델 3종 프리셋 (Gemma 4 E4B, Qwen3-8B, EXAONE-3.5-7.8B) |
 | `src/sqw/` | 데이터 검증·분할·누수 검사·학습(재개)·추론·채점 |
 | `colab/` | 노트북 생성기와 `train.ipynb` |
 | `projects/_template/` | 프로젝트 틀 (PROJECT.md, base.yaml, LEDGER.md, scorer.py) |

@@ -33,6 +33,13 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 - 숫자는 산출 파일(`metrics/*.json`, `status.json`, `train_log.jsonl`)에서만 옮긴다. 기억이나 추정으로 쓰지 않는다. 추정이면 [추정]이라고 쓴다.
 - 모델·환경을 동시에 여러 개 벌이지 않는다. 베이스 모델은 G3에서 1~2개로 좁힌다.
 
+## 대상 모델 (자세히: `docs/models.md`)
+
+- 후보 3종: `gemma4-e4b`(Apache-2.0), `qwen3-8b`(Apache-2.0), `exaone3.5-7.8b`(**비상업 1.1-NC**). 프리셋은 `configs/models/`.
+- run 설정은 `extends: [../config/base.yaml, ../../../configs/models/<key>.yaml]`로 모델을 명시한다. 모델을 바꾸는 run은 그 자체가 "변수 하나"다.
+- G3에서 셋 다 `b0-<key>` 베이스라인 추론 → 1~2개로 좁힌 뒤 학습. 셋 다 학습하지 않는다.
+- 계열별 함정은 `src/sqw/models.py`가 처리한다: Qwen3 `enable_thinking=False`(학습·추론 동일), EXAONE 리비전 고정·`wte` 보정, Gemma 4 멀티모달 타워 제거·PLE CPU 배치. 새 계열을 넣을 때는 이 파일에 추가하고 스모크로 확인한다.
+
 ## Colab 무료 제약과 규칙 (자세히: `docs/colab.md`)
 
 - T4 15GB, fp16(bf16 불가), 세션 최대 12시간이며 그 전에 끊길 수 있다. 유휴 시 종료.
@@ -68,10 +75,11 @@ python -m pytest -q                           # 테스트
 
 ## 저장소 지도
 
-- `src/sqw/`: data, split, leakage, train, predict, score, runstate
+- `src/sqw/`: data, split, leakage, models, train, predict, score, runstate
+- `configs/models/`: 모델 프리셋 3종
 - `projects/_template/`: 새 프로젝트 틀 (`/new-project`로 복사)
 - `colab/`: 노트북 생성기와 `train.ipynb`
-- `docs/process.md`: 게이트별 완료 기준 / `docs/colab.md`: Colab·Drive 운영
+- `docs/process.md`: 게이트별 완료 기준 / `docs/colab.md`: Colab·Drive 운영 / `docs/models.md`: 모델 비교·주의
 - `.claude/agents/`: 서브에이전트 / `.claude/skills/`: 반복 절차 / `.mcp.json`: MCP
 
 ## 서브에이전트를 쓰는 때

@@ -44,11 +44,13 @@ def test_train_resume_predict_score(tmp_path):
     for name, part in [("train", rows[:16]), ("valid", rows[16:20]), ("test", rows[20:])]:
         (proj / "data" / f"{name}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in part))
     base = proj / "config" / "base.yaml"
-    text = base.read_text().replace("LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", str(model_dir))
+    text = base.read_text() + f"\nmodel: {{id: '{model_dir}', family: generic}}\n"
+    text = text.replace("  # target_modules:", "  target_modules: all-linear  #")
     text = text.replace("grad_accum: 8", "grad_accum: 2").replace("save_every_steps: 25", "save_every_steps: 2")
     text = text.replace("eval_every_steps: 50", "eval_every_steps: 2").replace("max_new_tokens: 256", "max_new_tokens: 8")
     base.write_text(text)
     cfg = proj / "runs" / "r000-smoke.yaml"
+    cfg.write_text("extends: ../config/base.yaml\nrun: {id: r000-smoke}\n")
     run = tmp_path / "drive" / "runs" / "r000"
 
     # 0) 시간 예산 초과 → 저장 후 멈춤(paused_time_budget)

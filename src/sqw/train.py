@@ -16,27 +16,28 @@ from pathlib import Path
 import torch
 import yaml
 
-from . import runstate
+from . import models, runstate
 from .config import load_config, resolve
 from .data import read_jsonl, validate
 
 
 # ---------- 데이터 ----------
 
-def render(tokenizer, messages: list[dict], add_generation_prompt: bool) -> str:
+def render(tokenizer, messages: list[dict], add_generation_prompt: bool, **chat_kwargs) -> str:
     if getattr(tokenizer, "chat_template", None):
         return tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=add_generation_prompt
+            messages, tokenize=False, add_generation_prompt=add_generation_prompt, **chat_kwargs
         )
     # 채팅 템플릿이 없는 토크나이저(테스트용) 대비 단순 형식
     s = "".join(f"<|{m['role']}|>\n{m['content']}\n" for m in messages)
     return s + ("<|assistant|>\n" if add_generation_prompt else "")
 
 
-def encode(tokenizer, row: dict, max_len: int) -> dict | None:
+def encode(tokenizer, row: dict, max_len: int, chat_kwargs: dict | None = None) -> dict | None:
     """프롬프트(마지막 assistant 앞까지) 토큰은 label -100으로 가린다. 너무 길면 None."""
-    prompt = render(tokenizer, row["messages"][:-1], add_generation_prompt=True)
-    full = render(tokenizer, row["messages"], add_generation_prompt=False)
+    ck = chat_kwargs or {}
+    prompt = render(tokenizer, row["messages"][:-1], add_generation_prompt=True, **ck)
+    full = render(tokenizer, row["messages"], add_generation_prompt=False, **ck)
     if not full.startswith(prompt):  # 템플릿이 접두 일관성을 깨는 경우: 정답만 이어 붙인다
         full = prompt + row["messages"][-1]["content"] + (tokenizer.eos_token or "")
     p_ids = tokenizer(prompt, add_special_tokens=False)["input_ids"]
@@ -71,40 +72,21 @@ def load_split(cfg, key, root, tokenizer):
     errs = validate(rows)
     if errs:
         raise SystemExit(f"{key} 데이터 오류 {len(errs)}건, 예: {errs[:3]}")
-    enc = [encode(tokenizer, r, cfg["data"]["max_seq_len"]) for r in rows]
+    ck = models.chat_kwargs(cfg)
+    enc = [encode(tokenizer, r, cfg["data"]["max_seq_len"], ck) for r in rows]
     kept = [e for e in enc if e]
     return kept, len(rows) - len(kept)
 
 
 # ---------- 모델 ----------
 
-def compute_dtype():
-    if torch.cuda.is_available() and torch.cuda.is_bf16_supported():
-        return torch.bfloat16
-    return torch.float16 if torch.cuda.is_available() else torch.float32
+compute_dtype = models.compute_dtype
 
 
 def load_model(cfg):
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
     from peft import LoraConfig, get_peft_model
 
-    name = cfg["base_model"]
-    tok = AutoTokenizer.from_pretrained(name, trust_remote_code=cfg.get("trust_remote_code", False))
-    if tok.pad_token_id is None:
-        tok.pad_token = tok.eos_token
-    q = cfg.get("quant", {})
-    kw = {"dtype": compute_dtype()}
-    if q.get("load_in_4bit", True) and torch.cuda.is_available():
-        kw["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type=q.get("quant_type", "nf4"),
-            bnb_4bit_use_double_quant=q.get("double_quant", True),
-            bnb_4bit_compute_dtype=compute_dtype(),
-        )
-        kw["device_map"] = {"": 0}
-    model = AutoModelForCausalLM.from_pretrained(
-        name, trust_remote_code=cfg.get("trust_remote_code", False), **kw
-    )
+    model, tok = models.load_base(cfg)
     t = cfg["train"]
     if t.get("gradient_checkpointing", True):
         # prepare_model_for_kbit_training은 임베딩을 fp32로 올려 T4에서 OOM을 낸 적이 있어(파일럿 I4) 쓰지 않는다.
@@ -122,7 +104,7 @@ def load_model(cfg):
             r=lc["r"],
             lora_alpha=lc["alpha"],
             lora_dropout=lc.get("dropout", 0.05),
-            target_modules=lc.get("target_modules", "all-linear"),
+            target_modules=models.lora_targets(cfg),
             task_type="CAUSAL_LM",
         ),
     )
@@ -143,6 +125,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     cfg = load_config(a.config)
+    if not models.model_cfg(cfg).get("id"):
+        raise SystemExit("모델이 없습니다: run 설정 extends에 configs/models/<모델>.yaml을 넣으세요")
     root = Path(a.project_root) if a.project_root else Path(a.config).resolve().parent.parent
     run_dir = Path(a.run_dir)
     t = cfg["train"]

@@ -1,0 +1,7 @@
+# G3 베이스라인: 학습 없이 추론만 (노트북 7번 셀 건너뛰고 8번만 실행)
+extends: [../config/base.yaml, ../../../configs/models/gemma4-e4b.yaml]
+run:
+  id: b0-gemma4-e4b
+  hypothesis: "gemma4-e4b 베이스 모델의 학습 전 valid 점수"
+  changes: "학습 없음"
+  expected: "비교 기준선"

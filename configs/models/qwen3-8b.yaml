@@ -1,0 +1,12 @@
+# Qwen3-8B (Alibaba, Apache-2.0). 약 8.2B, 36층 / 4,096, 어휘 151,936, 32K(확장 128K). thinking 모드는 끈다.
+model:
+  key: qwen3-8b
+  family: qwen3
+  id: unsloth/Qwen3-8B-unsloth-bnb-4bit    # 사전 4bit (7.5GB)
+  prequantized: true
+  license: Apache-2.0
+  chat_template_kwargs:
+    enable_thinking: false   # 학습·추론 모두 같은 값. 템플릿이 빈 <think></think>를 붙인다
+  lora_targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  colab_t4:
+    max_seq_len: 4096        # 파일럿 T-A 4096 학습 (Colab T4)

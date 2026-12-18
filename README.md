@@ -29,7 +29,7 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 | `src/sqw/` | 데이터 검증·분할·누수 검사·학습(재개)·추론·채점 |
 | `colab/` | 노트북 생성기와 `train.ipynb` |
 | `projects/_template/` | 프로젝트 틀 (PROJECT.md, base.yaml, LEDGER.md, scorer.py) |
-| `docs/` | 게이트 기준, Colab·Drive 운영 |
+| `docs/` | 게이트 기준, Colab·Drive 운영, 교재 대조표(`docs/textbook.md`) |
 
 ## Colab 열기
 

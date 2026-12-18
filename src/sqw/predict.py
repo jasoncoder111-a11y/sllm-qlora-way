@@ -62,9 +62,12 @@ def main(argv=None) -> int:
                 o = model.generate(**ids, max_new_tokens=max_new, do_sample=False,
                                    pad_token_id=tok.pad_token_id or tok.eos_token_id)
             text = tok.decode(o[0, ids["input_ids"].shape[1]:], skip_special_tokens=True)
-            f.write(json.dumps({"id": r["id"], "group": r.get("group"), "prediction": text,
-                                "reference": r["messages"][-1]["content"],
-                                "sec": round(time.time() - t0, 2)}, ensure_ascii=False) + "\n")
+            rec = {"id": r["id"], "group": r.get("group"), "prediction": text,
+                   "reference": r["messages"][-1]["content"], "sec": round(time.time() - t0, 2),
+                   "new_tokens": int(o.shape[1] - ids["input_ids"].shape[1])}
+            if r.get("meta"):  # 유형별 집계용(category, difficulty, edge_case 등). sqw.score --by
+                rec["meta"] = r["meta"]
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             f.flush()
     print("완료:", out)
     return 0

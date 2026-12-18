@@ -11,7 +11,10 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 - 모든 예제에 `id`, `group`, `messages`. 마지막 메시지가 정답(assistant).
 - 출력 형식은 PROJECT.md G0의 출력 형식과 eval/scorer.py가 읽는 형식에 정확히 맞춘다.
 - 정답 근거가 원문에 있어야 하는 업무면 근거 인용을 원문과 문자열 대조로 검증한다.
-- AI가 만든 정답에는 `"source": "ai_draft"`를 붙이고 비율을 보고한다.
+- AI가 만든 정답에는 `"meta": {"source": "ai_draft", "generator": "<모델>"}`을 붙이고 비율을 보고한다. 생성 모델 약관에서 학습 사용 제한이 있는지 한 줄로 적는다(교재 p.163).
+- 다양성: 풀 문제의 분포를 대표하게, 길이·출처·내용·형식을 섞는다. 합성만 쓰지 말고 실제 데이터와 결합한다(p.164). `meta.category` 분포를 valid·test와 비교해 보고한다.
+- 프롬프트 배치: 고정 지침은 system, 바뀌는 발췌·질문은 user 뒤쪽(p.250). 학습과 서빙이 같은 템플릿이어야 한다.
+- RAFT 옵션(서빙이 검색 발췌이고 G7에서 선택됐을 때만, p.161-162): 입력에 관련 발췌와 방해 발췌를 섞고, 일부(예: 20%)는 관련 발췌 없이 만든다. 답은 발췌를 인용한 근거 + 결론 형식. 발췌 검색은 train group 문서에서만 한다(test·serve 문서가 섞이면 누수).
 - test·serve의 group은 `data/splits.json`을 보고 절대 train에 넣지 않는다.
 
 끝나면:

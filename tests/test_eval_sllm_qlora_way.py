@@ -119,3 +119,10 @@ def test_quote_fuzzy_threshold():
     assert s.quote_ok("절차서를 미소지한 상태에서", text)  # 한 글자 차이는 0.80 이상
     assert not s.quote_ok("경보 발생 후 즉시 보고하였다", text)
     assert not s.quote_ok("절차서를 미소지한 상태로", None)  # 발췌에 없는 span
+
+
+def test_quote_span_id_correction():
+    s = _scorer()
+    spans = {"A": "주제어실 운전원은 경보 발생 후 즉시 보고하였다.", "B": "정비원은 작업 전 위험성 평가를 수행하였다."}
+    assert s._quote_valid({"span_id": "A", "quote": "위험성 평가를 수행하였다"}, spans)  # 실제는 B
+    assert not s._quote_valid({"span_id": "A", "quote": "발췌에 없는 문장이다"}, spans)

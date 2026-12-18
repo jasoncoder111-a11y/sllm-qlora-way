@@ -9,8 +9,10 @@
 
 규칙
 - JSON을 못 읽거나 vulnerable이 bool이 아니면 예측은 false로 센다(형식 실패도 함께 기록).
-- 인용 후처리: 인용의 span_id가 그 행의 발췌(meta.spans)에 있고, NFC·공백 제거 후 그 문단의 부분 문자열이거나
-  부분 일치율(인용 글자 중 문단과 맞는 비율) ≥ QUOTE_SIM 이면 남긴다. 아니면 버린다.
+- 인용 후처리(순서대로): ① 적힌 span_id 문단에 그대로 있음(NFC·공백 제거 후 부분 문자열)
+  ② 다른 발췌 문단에 그대로 있음(span_id 교정) ③ 적힌 문단과의 부분 일치율 ≥ QUOTE_SIM ④ 아니면 버린다.
+- 정답을 그대로 예측으로 넣어도 quote_secure_rate가 1이 아닐 수 있다. 정답 근거 문단이 serve 발췌에 없으면
+  그 인용은 발췌 밖이기 때문이다. 모델은 자기 발췌에서만 인용하므로 이 지표의 상한은 1이다.
 - 평가 행에는 build_eval.py가 넣은 meta.spans가 필요하다.
 """
 from __future__ import annotations
@@ -51,6 +53,18 @@ def quote_ok(quote: str, span_text: str | None) -> bool:
     return matched / len(q) >= QUOTE_SIM
 
 
+def _quote_valid(e: dict, spans: dict) -> bool:
+    q = e.get("quote")
+    if not isinstance(q, str) or not q.strip():
+        return False
+    nq = _norm(q)
+    if nq in _norm(spans.get(e.get("span_id")) or ""):
+        return True
+    if any(nq in _norm(t) for t in spans.values()):   # span_id 교정
+        return True
+    return quote_ok(q, spans.get(e.get("span_id")))
+
+
 def schema_ok(obj) -> bool:
     """구조만 본다. 인용이 발췌에 실재하는지는 quote 지표가 따로 잰다."""
     if not isinstance(obj, dict) or not isinstance(obj.get("vulnerable"), bool):
@@ -77,7 +91,7 @@ def score_one(prediction: str, reference: str, row: dict) -> dict:
     if pred:
         ev = obj.get("evidence") if isinstance(obj.get("evidence"), list) else []
         quotes = [e for e in ev if isinstance(e, dict)]
-        valid = [e for e in quotes if quote_ok(e.get("quote"), spans.get(e.get("span_id")))]
+        valid = [e for e in quotes if _quote_valid(e, spans)]
         out.update(n_quotes=len(quotes), n_valid_quotes=len(valid), quote_secured=len(valid) >= 1)
     return out
 

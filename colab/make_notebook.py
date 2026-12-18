@@ -17,7 +17,7 @@ SMOKE_STEPS = 0                # 0이면 본 학습. 처음 한 번은 8로 시�
 TIME_BUDGET_MIN = 600          # 이 시간이 지나면 저장 후 멈춤 (무료 세션 최대 12시간)
 PREDICT_SPLITS = ["valid"]     # test는 최종 1회만: 사람 확인 후 ["test"]로
 DRIVE_BASE = "/content/drive/MyDrive/sqw"
-REPO = "https://github.com/worldinyj/sllm-qlora-way"
+REPO = "https://github.com/jasoncoder111-a11y/sllm-qlora-way"
 """),
     ("code", """# 2. Drive 연결
 from google.colab import drive

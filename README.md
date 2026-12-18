@@ -31,4 +31,4 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 
 ## Colab 열기
 
-https://colab.research.google.com/github/worldinyj/sllm-qlora-way/blob/main/colab/train.ipynb
+https://colab.research.google.com/github/jasoncoder111-a11y/sllm-qlora-way/blob/main/colab/train.ipynb

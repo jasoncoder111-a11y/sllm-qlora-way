@@ -12,7 +12,7 @@ argument-hint: "<project-name> <run-id> [바꿀 변수]"
 4. T4 메모리 어림을 적는다(7~8B·2048이면 스모크 필수).
 5. LEDGER에 `planned` 한 줄 추가. 커밋·푸시(`run: <run-id> planned`). 노트북이 GitHub에서 코드를 받으므로 푸시가 필요하다.
 6. 사용자에게 보낼 안내(짧게):
-   - 노트북: `colab/train.ipynb` (GitHub에서 Colab으로 열기 링크: `https://colab.research.google.com/github/worldinyj/sllm-qlora-way/blob/main/colab/train.ipynb`)
+   - 노트북: `colab/train.ipynb` (GitHub에서 Colab으로 열기 링크: `https://colab.research.google.com/github/jasoncoder111-a11y/sllm-qlora-way/blob/main/colab/train.ipynb`)
    - 1번 셀 값: PROJECT, RUN_ID, GIT_REF(커밋 SHA), SMOKE_STEPS, PREDICT_SPLITS
    - Drive 준비물: `sqw/<p>/data/`에 필요한 파일
    - 끝나면 9번 셀 출력을 보내 달라고

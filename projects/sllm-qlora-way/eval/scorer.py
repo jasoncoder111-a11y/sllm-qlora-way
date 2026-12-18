@@ -1,31 +1,100 @@
-"""프로젝트 채점기. sqw.score가 불러 쓴다. 업무에 맞게 고친 뒤 G1에서 고정한다.
+"""sllm-qlora-way 채점기 (OPIS T-A). sqw.score가 불러 쓴다. G1에서 고정한다.
 
-기본 동작: 정답이 JSON이면 label 필드 일치와 JSON 파싱 성공률, 아니면 정규화 완전 일치.
+  python -m sqw.score projects/sllm-qlora-way/eval/scorer.py <predictions.jsonl> --out <metrics.json> [--by category]
+
+predictions 한 줄: {"id", "group"(사건), "prediction", "reference", "meta": {"excerpt_ids", "spans", ...}}
+  (평가 JSONL은 eval/opis_ta.py build로 만든다. meta는 sqw.predict가 그대로 옮긴다.)
+
+지표 (PROJECT.md G0 성공 기준):
+  주   f1               사건×속성 전체의 vulnerable=true micro-F1. 판정은 관대 해석(첫 JSON 객체), 해석 불가는 비취약.
+  보조 format_rate      출력이 G0 형식을 그대로 지킨 비율(엄격 해석: JSON 객체 하나만, 키·타입·개수·span_id·200자)
+  보조 cite_secured     후처리 후, 모델이 vulnerable=true로 답한 행 중 남은 인용이 1개 이상인 비율
+                         후처리: 지정 문단에 그대로(exact) → 다른 발췌 문단에 그대로(moved, span_id 교정)
+                                 → 지정 문단과 유사도 ≥ FUZZY_THRESHOLD(fuzzy) → 아니면 버림
+  참고 cite_secured_strict(퍼지 없이), quote_real_raw(후처리 전 인용 실재율 = exact/전체 인용),
+       quote_dropped_rate, precision, recall, tp/fp/fn/tn, f1_ci95(사건 단위 부트스트랩 2,000회, seed 0)
 """
+from __future__ import annotations
+
 import json
-import re
+import random
+import sys
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import opis_ta as T  # noqa: E402
 
-def _json(s):
-    m = re.search(r"\{.*\}", s, re.S)
-    if not m:
-        return None
-    try:
-        return json.loads(m.group(0))
-    except json.JSONDecodeError:
-        return None
-
-
-def _norm(s):
-    return re.sub(r"\s+", " ", s).strip().lower()
+BOOTSTRAP_N = 2000
+BOOTSTRAP_SEED = 0
 
 
 def score_one(prediction: str, reference: str, row: dict) -> dict:
-    ref = _json(reference)
-    if ref is not None:
-        pred = _json(prediction)
-        out = {"parse_ok": pred is not None}
-        if "label" in ref:
-            out["label_acc"] = bool(pred) and pred.get("label") == ref["label"]
-        return out
-    return {"exact": _norm(prediction) == _norm(reference)}
+    meta = row.get("meta") or {}
+    spans = meta.get("spans") or {}
+    ref = T.parse_strict(reference)
+    if ref is None or not isinstance(ref.get("vulnerable"), bool):
+        raise ValueError(f"{row.get('id')}: 정답(reference)이 G0 형식 JSON이 아님")
+    pp = T.postprocess(prediction, spans)
+    errs = T.format_errors(prediction, meta.get("excerpt_ids") or list(spans))
+    gold, pred = ref["vulnerable"], pp["vulnerable"]
+    return {
+        "group": row.get("group") or meta.get("case_id"),
+        "gold": gold,
+        "pred": pred,
+        "format_ok": not errs,
+        "format_errors": errs,
+        **{k: pp[k] for k in ("n_quotes", "exact", "moved", "fuzzy", "dropped", "kept_strict", "kept")},
+    }
+
+
+def _prf(items: list[dict]) -> dict:
+    tp = sum(1 for i in items if i["pred"] and i["gold"])
+    fp = sum(1 for i in items if i["pred"] and not i["gold"])
+    fn = sum(1 for i in items if not i["pred"] and i["gold"])
+    tn = len(items) - tp - fp - fn
+    p = tp / (tp + fp) if tp + fp else 0.0
+    r = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * p * r / (p + r) if p + r else 0.0
+    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "precision": p, "recall": r, "f1": f1}
+
+
+def _bootstrap_f1(items: list[dict]) -> list[float] | None:
+    groups: dict[str, list[dict]] = {}
+    for i in items:
+        groups.setdefault(str(i.get("group")), []).append(i)
+    keys = sorted(groups)
+    if len(keys) < 2:
+        return None
+    rng = random.Random(BOOTSTRAP_SEED)
+    vals = sorted(_prf([x for _ in keys for x in groups[rng.choice(keys)]])["f1"] for _ in range(BOOTSTRAP_N))
+    return [round(vals[int(0.025 * BOOTSTRAP_N)], 4), round(vals[int(0.975 * BOOTSTRAP_N) - 1], 4)]
+
+
+def aggregate(per_item: list[dict]) -> dict:
+    n = len(per_item)
+    m = _prf(per_item)
+    pos_pred = [i for i in per_item if i["pred"]]
+    quotes = sum(i["n_quotes"] for i in per_item)
+    errs: dict[str, int] = {}
+    for i in per_item:
+        for e in i["format_errors"]:
+            errs[e] = errs.get(e, 0) + 1
+    out = {
+        "f1": m["f1"],
+        "precision": m["precision"],
+        "recall": m["recall"],
+        "tp": m["tp"], "fp": m["fp"], "fn": m["fn"], "tn": m["tn"],
+        "format_rate": sum(i["format_ok"] for i in per_item) / n if n else 0.0,
+        "cite_secured": sum(1 for i in pos_pred if i["kept"] >= 1) / len(pos_pred) if pos_pred else None,
+        "cite_secured_strict": sum(1 for i in pos_pred if i["kept_strict"] >= 1) / len(pos_pred) if pos_pred else None,
+        "quote_real_raw": sum(i["exact"] for i in per_item) / quotes if quotes else None,
+        "quote_dropped_rate": sum(i["dropped"] for i in per_item) / quotes if quotes else None,
+        "quotes_moved": sum(i["moved"] for i in per_item),
+        "quotes_fuzzy": sum(i["fuzzy"] for i in per_item),
+        "format_error_counts": errs,
+        "fuzzy_threshold": T.FUZZY_THRESHOLD,
+    }
+    ci = _bootstrap_f1(per_item)
+    if ci:
+        out["f1_ci95"] = ci
+    return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in out.items()}

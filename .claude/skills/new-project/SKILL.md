@@ -1,8 +1,7 @@
 ---
 name: new-project
-description: 새 도메인 업무로 QLoRA 프로젝트를 시작할 때 projects/_template을 복사하고 G0 업무 정의를 사용자와 채운다.
+description: 새 도메인 업무로 QLoRA 프로젝트를 시작할 때 사용. "새 프로젝트 시작", "프로젝트 만들어줘" 같은 요청이면 이 스킬로 projects/_template을 복사하고 G0 업무 정의를 사용자와 채운다.
 argument-hint: "<project-name> [업무 한 줄 설명]"
-disable-model-invocation: true
 ---
 
 새 프로젝트 `$ARGUMENTS`를 시작한다.

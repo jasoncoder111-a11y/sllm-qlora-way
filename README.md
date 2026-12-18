@@ -12,7 +12,8 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 
 ## 시작하기
 
-1. Claude Code에서 이 저장소를 열고 `/new-project <이름>`.
+1. 이 폴더에서 `claude` 실행 → `/new-project opis-safety`처럼 이름과 함께 입력 (또는 "새 프로젝트 시작하자"라고 말해도 됨).
+   - `/`만 치면 목록이 뜬다. 안 보이면 `/reload-skills`, 그래도 안 되면 터미널에서 `claude plugin validate .claude/skills`.
 2. Drive에 `내 드라이브/sqw/<이름>/data/` 폴더를 만든다.
 3. Claude가 안내하는 대로 평가 고정 → 데이터 → Colab 실행 → 결과 전달을 반복.
 

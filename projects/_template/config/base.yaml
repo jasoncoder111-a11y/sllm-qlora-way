@@ -1,0 +1,35 @@
+# 프로젝트 기본 학습 설정. run 설정(runs/rNNN-*.yaml)이 extends로 상속해 일부만 바꾼다.
+project: _template
+base_model: LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct   # 후보 비교 후 확정
+trust_remote_code: false
+
+data:                       # 경로는 프로젝트 루트(Colab에서는 Drive의 sqw/<project>/) 기준
+  train: data/train.jsonl
+  valid: data/valid.jsonl
+  test: data/test.jsonl     # G1에서 고정. 최종 1회만 채점
+  max_seq_len: 2048
+
+quant: {load_in_4bit: true, quant_type: nf4, double_quant: true}
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: all-linear
+
+train:
+  lr: 2.0e-4
+  epochs: 2
+  per_device_batch: 1
+  grad_accum: 8             # 유효 배치 8
+  warmup_ratio: 0.05
+  scheduler: cosine
+  seed: 0
+  log_every_steps: 5
+  save_every_steps: 25      # T4 기준 약 10~20분마다 저장되게 조정
+  eval_every_steps: 50
+  save_total_limit: 2
+  gradient_checkpointing: true
+
+generate:
+  max_new_tokens: 256

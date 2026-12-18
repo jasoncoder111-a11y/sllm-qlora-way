@@ -1,0 +1,7 @@
+# run 설정 예시. 파일 이름 = run_id. 한 run은 base 대비 한 가지 변수만 바꾼다.
+extends: ../config/base.yaml
+run:
+  id: r000-smoke
+  hypothesis: "파이프라인이 T4에서 OOM 없이 돌고 체크포인트 재개가 된다"
+  changes: "없음 (base 그대로), --max_steps 8"
+  expected: "peak_mem < 14GB, sec/step 측정"

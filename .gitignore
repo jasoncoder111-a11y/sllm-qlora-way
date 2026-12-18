@@ -1,0 +1,17 @@
+# 데이터·산출물은 Drive가 정본. Git에는 코드·설정·기록만.
+projects/*/data/*
+!projects/*/data/README.md
+!projects/*/data/splits.json
+!projects/*/data/build_*.py
+projects/*/eval/*.jsonl
+projects/*/runs/*/
+*.safetensors
+*.bin
+*.pdf
+.env
+*.token
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.claude/settings.local.json

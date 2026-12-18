@@ -1,0 +1,7 @@
+# Colab(T4) 검증 버전. 2026-12-16 파일럿(opis-gold-benchmarks)에서 동작 확인.
+# 바꿀 때는 r000-smoke를 다시 돌리고 docs/colab.md 변경 기록에 적는다.
+transformers==5.25.1
+peft==0.22.0
+bitsandbytes==0.51.0
+accelerate==1.16.0
+pyyaml

@@ -1,0 +1,21 @@
+[project]
+name = "sqw"
+version = "0.1.0"
+description = "sLLM QLoRA way: 도메인 특화 sLLM QLoRA 학습 체계"
+requires-python = ">=3.10"
+dependencies = ["pyyaml"]
+
+[project.optional-dependencies]
+train = ["torch", "transformers>=5", "peft", "bitsandbytes", "accelerate"]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

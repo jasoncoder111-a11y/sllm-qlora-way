@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m sqw.data:*)",
+      "Bash(python -m sqw.split:*)",
+      "Bash(python -m sqw.leakage:*)",
+      "Bash(python -m sqw.score:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(python colab/make_notebook.py)",
+      "Bash(sha256sum:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./**/*.token)"
+    ]
+  },
+  "enableAllProjectMcpServers": false
+}

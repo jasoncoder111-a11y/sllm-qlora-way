@@ -7,4 +7,5 @@
 | b0-gemma4-e4b | gemma4-e4b | | 베이스라인 | planned | | | | |
 | b0-qwen3-8b | qwen3-8b | | 베이스라인 | planned | | | | |
 | b0-exaone3.5-7.8b | exaone3.5-7.8b | | 베이스라인 | planned | | | | 비상업 라이선스 |
+| b0-qwen3-8b-prompt | qwen3-8b | | 프롬프트만 개선(선택) | planned | | b0-qwen3-8b 대비 | | 예시 |
 | r000-smoke | qwen3-8b | | 파이프라인 시험 | planned | | | | |

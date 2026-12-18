@@ -7,18 +7,20 @@ data:                       # 경로는 프로젝트 루트(Colab에서는 Drive
   train: data/train.jsonl
   valid: data/valid.jsonl
   test: data/test.jsonl     # G1에서 고정. 최종 1회만 채점
+  # serve: data/serve.jsonl # 서빙 조건(검색 발췌 등)으로 만든 평가셋
+  # regress: data/regress.jsonl  # 선택: 일반 능력 점검(망각 확인, docs/process.md)
   max_seq_len: 2048
 
 quant: {load_in_4bit: true, quant_type: nf4, double_quant: true}
 
-lora:
-  r: 16
+lora:                       # 근거: docs/process.md "하이퍼파라미터 기준" (교재 p.175-178)
+  r: 16                     # 낮게 시작, 용량 부족이 보이면 32→64. r만 바꿀 때 lr은 그대로
   alpha: 32
   dropout: 0.05
   # target_modules: 비우면 모델 프리셋의 lora_targets 사용
 
 train:
-  lr: 2.0e-4
+  lr: 2.0e-4                # 풀 FT의 약 10배 (교재 p.176)
   epochs: 2
   per_device_batch: 1
   grad_accum: 8             # 유효 배치 8

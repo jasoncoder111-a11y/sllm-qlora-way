@@ -24,7 +24,10 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 - **평가가 학습보다 먼저다.** G1(test·serve셋, 채점기, 누수 검사)을 고정하기 전에는 학습 run을 만들지 않는다.
 - **test는 최종 1회.** 비교·튜닝은 valid로만. test 채점은 사용자 승인 후.
 - **서빙 조건으로 평가.** 실제 사용 때 입력이 만들어지는 방식(검색 발췌 등) 그대로 만든 serve셋을 따로 둔다.
-- **베이스라인 먼저.** 학습 전 베이스 모델(+프롬프트) 점수가 없으면 학습 효과를 말하지 않는다.
+- **베이스라인 먼저.** 학습 전 베이스 모델(+프롬프트) 점수가 없으면 학습 효과를 말하지 않는다. 프롬프트만 개선한 `b0-<key>-prompt`로 "파인튜닝이 필요한가"부터 답한다.
+- **메트릭은 작업 유형으로.** A 정답 명확 → 일치·F1, B 자유 생성 → Judge, C 고위험 → 사람 검증. 결과 메트릭과 함께 효율(sec·토큰)을 기록한다.
+- **LLM-as-Judge는 사람이 먼저.** 사람 라벨 10~20개 → 루브릭 → Judge 프롬프트 → 일치율 확인 후에만 쓴다. 이진/3단계 점수, 학생·데이터 생성 모델과 다른 계열, 위치 바꿔 재확인.
+- **배포 형태 그대로 재평가.** 병합·양자화 후 점수가 달라질 수 있으니 G8에서 배포 산출물로 valid·serve를 다시 잰다.
 
 ## 실험 규칙
 
@@ -53,7 +56,15 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 - 데이터와 산출물(어댑터, 체크포인트, 예측)은 Drive가 정본. Git에는 코드·설정·채점기·기록·작은 metrics JSON만.
 - 데이터 형식: `src/sqw/data.py` 머리말. 모든 예제에 `group`(원천 단위)을 둔다. 분할·누수 검사는 group 기준.
 - 토큰·비밀번호·개인정보를 파일이나 커밋에 넣지 않는다. HF 토큰은 Colab 보안 비밀(`HF_TOKEN`)에만.
-- 라벨은 사용자가 승인하기 전까지 초안이다. AI가 만든 정답은 `source: ai_draft`로 표시한다.
+- 라벨은 사용자가 승인하기 전까지 초안이다. 승인 규칙(예: AI 3개 중 2개 합의는 정답, 나머지는 사람 검수)은 PROJECT.md에 프로젝트별로 적는다. 정답마다 `meta.source`(`ai_draft` / `ai_consensus` / `human`)와 `meta.generator`(모델 또는 표)를 남긴다. AI 합의 정답도 일부 표본을 사람이 확인하고, 검수자끼리 공통 항목으로 일치율을 잰다. 생성 모델 약관(예: 출력으로 경쟁 모델 개발 금지)을 PROJECT.md G2에 적는다.
+- 평가 예제에는 `meta.category`(필요하면 difficulty, edge_case)를 둔다. `sqw.score --by category`로 유형별 점수를 본다.
+- 프롬프트는 고정 지침을 앞(system), 바뀌는 발췌·질문을 뒤(user)에 둔다.
+
+## 교재 근거
+
+- 멀티캠퍼스 "LLM 파인튜닝 마스터" 10·11·13·14·15·16장 대조 결과와 쪽수: `docs/textbook.md`.
+- 교재와 파일럿이 다르면 파일럿에서 검증된 쪽이 기본값, 교재 권고는 G7 후보(변수 하나)로 시험한다.
+- G7 처방 순서: 데이터 품질 → 서빙 입력 맞추기(RAFT) → 데이터 양·분포 → 형식 → 망각 대응 → 하이퍼파라미터 → (SFT 한계일 때) Rejection Sampling·DPO. 자세히 `docs/process.md`.
 
 ## Colab ↔ Claude 주고받기
 
@@ -68,7 +79,7 @@ pip install -e ".[dev]"                       # 로컬 (GPU 불필요)
 python -m sqw.data <files...>                 # 형식 검증·길이 통계
 python -m sqw.split all.jsonl --out_dir data  # group 단위 분할
 python -m sqw.leakage data/train.jsonl data/valid.jsonl data/test.jsonl
-python -m sqw.score projects/<p>/eval/scorer.py <predictions.jsonl> --out projects/<p>/metrics/<run>_<split>.json
+python -m sqw.score projects/<p>/eval/scorer.py <predictions.jsonl> --out projects/<p>/metrics/<run>_<split>.json [--by category]
 python colab/make_notebook.py                 # 노트북 재생성
 python -m pytest -q                           # 테스트
 ```
@@ -79,7 +90,7 @@ python -m pytest -q                           # 테스트
 - `configs/models/`: 모델 프리셋 3종
 - `projects/_template/`: 새 프로젝트 틀 (`/new-project`로 복사)
 - `colab/`: 노트북 생성기와 `train.ipynb`
-- `docs/process.md`: 게이트별 완료 기준 / `docs/colab.md`: Colab·Drive 운영 / `docs/models.md`: 모델 비교·주의
+- `docs/process.md`: 게이트별 완료 기준·G7 처방·하이퍼파라미터 / `docs/colab.md`: Colab·Drive 운영 / `docs/models.md`: 모델 비교·주의 / `docs/textbook.md`: 교재 대조표
 - `.claude/agents/`: 서브에이전트 / `.claude/skills/`: 반복 절차 / `.mcp.json`: MCP
 
 ## 서브에이전트를 쓰는 때

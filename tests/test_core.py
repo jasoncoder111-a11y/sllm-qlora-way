@@ -3,7 +3,7 @@ import json
 from sqw import runstate
 from sqw.data import validate
 from sqw.leakage import check
-from sqw.score import mean_agg
+from sqw.score import mean_agg, score_file
 from sqw.split import split_groups
 
 
@@ -64,3 +64,21 @@ def test_model_presets_merge():
     assert model_cfg(e)["trust_remote_code"] and model_cfg(e)["revision"].startswith("553ea250")
     g = load_config(root / "b0-gemma4-e4b.yaml")
     assert "language_model" in lora_targets(g)
+
+
+def test_score_by_meta_and_efficiency():
+    class S:
+        @staticmethod
+        def score_one(pred, ref, row):
+            return {"exact": pred == ref}
+
+    preds = [
+        {"id": "1", "prediction": "A", "reference": "A", "sec": 1.0, "new_tokens": 10, "meta": {"category": "x"}},
+        {"id": "2", "prediction": "B", "reference": "A", "sec": 3.0, "new_tokens": 30, "meta": {"category": "y"}},
+        {"id": "3", "prediction": "A", "reference": "A", "sec": 2.0, "new_tokens": 20},
+    ]
+    res = score_file(S, preds, by="category")
+    assert res["metrics"]["exact"] == round(2 / 3, 4)
+    assert res["efficiency"]["sec_mean"] == 2.0 and res["efficiency"]["new_tokens_p95"] == 30.0
+    assert res["by_category"]["y"] == {"n": 1, "exact": 0.0}
+    assert res["by_category"]["(없음)"]["n"] == 1

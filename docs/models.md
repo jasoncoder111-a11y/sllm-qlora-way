@@ -13,7 +13,7 @@
 | 컨텍스트 | 128K | 32K (확장 128K) | 32K |
 | 입력 | 텍스트·이미지·오디오 | 텍스트 | 텍스트 |
 | 언어 | 다국어 | 다국어, thinking 모드(끔) | 한국어·영어 |
-| 라이선스 | Apache-2.0 | Apache-2.0 | **1.1-NC (비상업)** |
+| 라이선스 | Apache-2.0 | Apache-2.0 | **1.1-NC (연구 목적만)** |
 | 가중치 | QAT 원본(bf16 15.9GB) → 로드 때 4bit | unsloth 사전 4bit (7.5GB) | 원본(fp32 31GB) → 로드 때 4bit (약 4.9GB) |
 | HF id | `google/gemma-4-E4B-it-qat-q4_0-unquantized` | `unsloth/Qwen3-8B-unsloth-bnb-4bit` | `LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct` |
 
@@ -26,7 +26,7 @@
 | Qwen3-8B | 채팅 템플릿 `enable_thinking=False`를 학습·추론에 똑같이 | 템플릿이 빈 `<think></think>`를 붙임. 둘이 다르면 입력 분포가 달라짐 |
 | Qwen3-8B | 사전 4bit라 양자화 설정을 따로 넣지 않음(`prequantized: true`) | |
 | EXAONE 3.5 | `trust_remote_code` + 리비전 `553ea250` 고정, 임베딩 이름 `wte` 보정 | 허브 원격 코드. transformers 5에서 `enable_input_require_grads` 실패 방지 |
-| EXAONE 3.5 | 업무 배포 불가(비상업) | 연구·비교용. 최종 후보면 라이선스 검토를 G0 결정 기록에 남김 |
+| EXAONE 3.5 | 연구 목적에만 사용. 판매하지 않는 업무 적용도 안 됨 | 라이선스 2.1a "solely for research purposes", 4.2 출력물도 연구 목적만. 업무에 쓰려면 LG 서면 허락 또는 Qwen3-8B로 교체 (2026-12-18 원문 확인) |
 
 ## 고르는 순서 (G3)
 

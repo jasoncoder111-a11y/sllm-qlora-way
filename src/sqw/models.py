@@ -8,7 +8,10 @@
 """
 from __future__ import annotations
 
-import torch
+try:
+    import torch
+except ImportError:  # 로컬(설정 확인·채점)은 torch 없이 돈다. 로드 함수는 Colab에서만 쓴다
+    torch = None
 
 
 def compute_dtype():

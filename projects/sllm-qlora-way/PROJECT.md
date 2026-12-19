@@ -4,7 +4,7 @@
 
 ## 상태
 - 현재 단계: G0 완료 (2026-12-18 사용자 결정) → G1 평가 고정 대기
-- 다음 할 일: 트랙 F(페이블 검수단) 실행: `eval/fable_review_prompt.md`, test 90건 먼저 → 판정 반영 → `/freeze-eval`
+- 다음 할 일: 트랙 F(페이블 검수단) 실행: 다른 컴퓨터(Windows)에서 `eval/trackf_api/`(Claude API), test 90건 먼저. 결과는 GitHub `trackf-results` 브랜치 또는 `out` 폴더로 받는다 → 판정 반영 → `/freeze-eval`
 - 진행 중 (2026-12-18): test용 새 사건 15건(ROOT-101~115) 확보·S0 완료(로컬 `~/Documents/opis-test15`, push 없음). 3-AI 라벨 통합 완료(2026-12-19, test15 커밋 후 Drive `data/labels/OPIS_test15_3AI_Master.xlsx`): 600행 중 weak 확정 60, not_weak 확정 292, 전문가 검토큐 248(취약 1표 24, 감사 이견 26, 근거 부족 다수 198). 검수 파일은 53건 통합본 `data/labels/OPIS_53건_3AI_검수통합.xlsx`의 `전문가_검토큐` 시트 하나만 쓴다(807행, 필수 214 = test 90 + train·valid 124, 판정 입력 전. 생성 `eval/make_combined_review.py`). test 표본 목록은 `review90_manifest.json`. `OPIS_test15_검수90.xlsx`는 통합본으로 대체. 운영 조건 발췌 `eval/opis_ta.py`와 채점기 `eval/scorer.py` 초안 작성(고정 전)
 - 확인 필요: 파일럿 정답을 그대로 예측으로 넣어도 BM25 발췌에서는 인용 확보율이 0.62다(정답 근거 문단이 발췌에 없는 경우). 인용 확보율 ≥ 95% 목표와 정의를 G1에서 다시 정한다
 
@@ -96,3 +96,4 @@
 - 2026-12-19: 보고서는 모두 공개 자료이므로 test15 자료도 GitHub에 올려도 된다(사용자). 학습에는 계속 쓰지 않는다. 아직 올리지 않았다.
 - 2026-12-19: 검수는 투트랙으로 한다(사용자). 트랙 F: 개인 연구용, Claude Fable 검수단(검수자 3 + 조정자 1)이 연구자를 대신해 판정을 확정한다(`meta.source=ai_panel`). 트랙 H: 업무 연구 때 사람이 같은 행을 트랙 F 결과를 보지 않고 검수한다(`human`). 이번 개인 연구의 검토큐 사람 검수를 트랙 F로 대체한다.
 - 2026-12-19: 트랙 F 정답으로 잰 점수는 "AI 검수 정답 기준"이라고 표시한다. 트랙 H 정답이 나오면 별도 버전으로 고정하고, 두 정답의 일치율·kappa와 모델 점수 차이를 함께 보고한다. [제안: 사용자 확인 필요]
+- 2026-12-19: 트랙 F는 Windows 컴퓨터에서 Claude API 도구로 실행한다(사용자). `eval/trackf_api/`: 검수자 3명 + 조정자, 인용 자동 검증, 재개 가능. 모의 서버로만 시험했고 실제 API 호출은 아직 없다. 패키지는 `build_package.py`로 만든다.

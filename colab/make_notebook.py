@@ -10,8 +10,8 @@ CELLS = [
 1번 셀의 값만 바꾸고 위에서부터 차례로 실행합니다. 세션이 끊기면 **런타임 다시 연결 → 1·2·3·5번 → 7번**을 다시 실행하면 마지막 체크포인트에서 이어갑니다.
 결과는 모두 Drive `sqw/<PROJECT>/runs/<RUN_ID>/`에 남습니다. 끝나면 9번 셀 출력을 Claude에게 붙여 넣거나, Drive 동기화 폴더를 Claude가 읽게 하세요."""),
     ("code", """# 1. 설정
-PROJECT = "_template"          # projects/ 아래 폴더 이름
-RUN_ID = "r000-smoke"          # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하면 학습 없이 추론만)
+PROJECT = "sllm-qlora-way"          # projects/ 아래 폴더 이름
+RUN_ID = "b0-exaone3.5-7.8b"          # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하면 학습 없이 추론만)
 GIT_REF = "main"               # 재현하려면 커밋 SHA로 고정
 SMOKE_STEPS = 0                # 0이면 본 학습. 처음 한 번은 8로 시험
 TIME_BUDGET_MIN = 600          # 이 시간이 지나면 저장 후 멈춤 (무료 세션 최대 12시간)

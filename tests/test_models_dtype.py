@@ -86,3 +86,33 @@ def test_gqa_option_off_only_without_flash(monkeypatch, major):
         got = model(x).logits
     assert seen[-1] == ((False, True) if major < 8 else (True, False))
     assert torch.allclose(got, want, atol=1e-5)
+
+
+def test_prequantized_bf16_becomes_fp16(tmp_path, monkeypatch):
+    """bf16으로 저장한 사전 4bit Qwen3을 T4 조건으로 불러오면 어텐션 입력이 모두 fp16이어야 한다."""
+    import types
+
+    pytest.importorskip("bitsandbytes")
+    from transformers import BitsAndBytesConfig, Qwen3Config, Qwen3ForCausalLM
+
+    bf16, fp16 = torch.bfloat16, torch.float16
+    conf = Qwen3Config(vocab_size=64, hidden_size=32, intermediate_size=48, num_hidden_layers=1, num_attention_heads=4,
+                       num_key_value_heads=2, head_dim=8)
+    Qwen3ForCausalLM(conf).to(bf16).save_pretrained(tmp_path / "fp")
+    quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=bf16)
+    Qwen3ForCausalLM.from_pretrained(tmp_path / "fp", quantization_config=quant, dtype=bf16,
+                                     device_map={"": "cpu"}).save_pretrained(tmp_path / "q4")
+    monkeypatch.setattr(models, "compute_dtype", lambda: fp16)
+    monkeypatch.setattr(models, "load_tokenizer", lambda cfg: types.SimpleNamespace())
+    model, _ = models.load_base({"model": {"id": str(tmp_path / "q4"), "family": "qwen3", "prequantized": True}})
+    assert any(type(p).__name__ == "Params4bit" for p in model.parameters())
+    seen, orig = set(), torch.nn.functional.scaled_dot_product_attention
+
+    def spy(q, k, v, **kw):
+        seen.update((q.dtype, k.dtype, v.dtype))
+        return orig(q, k, v, **kw)
+
+    monkeypatch.setattr(torch.nn.functional, "scaled_dot_product_attention", spy)
+    with torch.no_grad():
+        out = model(torch.arange(3, 13)[None]).logits
+    assert seen == {fp16} and torch.isfinite(out).all()

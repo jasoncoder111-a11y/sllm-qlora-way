@@ -88,10 +88,14 @@ def _avoid_math_attention() -> None:
 
 
 def _set_4bit_compute_dtype(model, dtype) -> None:
-    """사전 4bit 가중치는 저장된 설정의 계산 형식(bf16)을 따른다. 이 GPU에 맞는 형식으로 바꾼다."""
+    """사전 4bit 가중치는 저장된 설정의 계산 형식(bf16)을 따른다. 이 GPU에 맞는 형식으로 바꾼다.
+    from_pretrained(dtype=fp16)을 줘도 압축하지 않은 층(임베딩·norm 등)은 bf16으로 남으므로 함께 바꾼다."""
     for mod in model.modules():
         if getattr(mod, "compute_dtype", None) is not None and hasattr(mod, "compute_type_is_set"):
             mod.compute_dtype = dtype
+    for p in model.parameters():  # 4bit 가중치는 uint8이라 걸리지 않는다
+        if p.dtype in (torch.bfloat16, torch.float16) and p.dtype != dtype:
+            p.data = p.data.to(dtype)
 
 
 # EXAONE 3.5 가중치 이름 → Llama 이름 (정규식. transformers가 묶음은 \1 하나만 지원한다)

@@ -37,6 +37,14 @@ Colab FAQ는 무료 런타임에서 "여러 계정을 써서 접근·자원 사�
   - Colab 컴퓨팅 단위(종량제) 구매 시 L4/A100로 짧게 끝내기
 - 공유 폴더를 다른 계정에서 마운트하려면 "공유 문서함"에서 폴더 바로가기를 내 드라이브에 추가해야 `/content/drive/MyDrive/...`로 보인다.
 
+## Kaggle에서 베이스라인 돌리기 (`colab/kaggle_baseline.ipynb`)
+
+- 학습 없는 `b0-*` 추론만 된다. T4 2장에 run을 하나씩 올려 동시에 돌린다. 학습용은 아직 없다.
+- 무료 GPU는 주당 약 30시간, 세션 최대 12시간(2026-12-19 검색한 2차 자료 기준. 남은 시간은 Kaggle 계정 화면에서 확인).
+- 데이터: `valid.jsonl`과 `valid_prompt.jsonl`만 비공개 데이터셋으로 올린다. `test.jsonl`은 올리지 않는다.
+- 실행은 Save Version → Save & Run All. 결과는 Output의 `results.zip`. 이어하려면 지난 Output을 Add Input으로 붙인다.
+- 받은 결과는 Drive `runs/<RUN_ID>/`로 옮긴다(정본은 Drive).
+
 ## 알려진 문제 (파일럿에서)
 
 | ID | 증상 | 조치 |

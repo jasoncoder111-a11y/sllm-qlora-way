@@ -4,7 +4,7 @@
 
 ## 상태
 - 현재 단계: G2 완료(2026-12-19) → G3 베이스라인 준비 완료, Colab 실행 대기
-- 다음 할 일: Colab에서 `b0-exaone3.5-7.8b` → `b0-qwen3-8b` → `-prompt` 2개 실행(valid만) → 로컬 채점 → 모델 선택
+- 다음 할 일: Kaggle에서 `b0-exaone3.5-7.8b`와 `b0-qwen3-8b`를 동시에, 이어서 `-prompt` 2개 실행(valid만) → 로컬 채점 → 모델 선택
 - 트랙 F 기존 38건 완료 (2026-12-19): 124행, weak 103 / not_weak 21, 미확정 0, 추정 $52.14(트랙 F 합계 $94.51), 모두 claude-fable-5-2·high. 세 명 일치 0.742, kappa 0.561. 결과 Drive `trackF_out_train.zip`, 정답 `data/labels/train38_labels_trackF.jsonl`
 - 트랙 F test 완료 (2026-12-19): 248행(필수 90 + 추가 158), weak 86 / not_weak 162, 미확정 0, 추정 $42.37, 모두 claude-fable-5-2. 세 명 일치 0.811·0.848, kappa 0.813·0.837. 결과 Drive `trackF_out_extra.zip`, 해시·행 구성·인용 재검증 통과. 알려진 잡음: 취약을 넓게 잡는 경향, PA2·QA3은 비슷한 쟁점에서 판정이 엇갈림(고치지 않고 트랙 H와 비교)
 - test 정답 600행: `data/test15_labels_trackF.jsonl`(생성 `eval/build_test_labels.py`, Drive `data/labels/`에 사본). weak 146(합의 60 + 트랙 F 86) / not_weak 454. v1로 고정

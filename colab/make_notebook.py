@@ -1,6 +1,6 @@
-"""Colab 노트북 생성기. 노트북을 손으로 고치지 말고 이 파일을 고친 뒤 다시 만든다.
+"""Colab·Kaggle 노트북 생성기. 노트북을 손으로 고치지 말고 이 파일을 고친 뒤 다시 만든다.
 
-  python colab/make_notebook.py   ->  colab/train.ipynb
+  python colab/make_notebook.py   ->  colab/train.ipynb, colab/kaggle_baseline.ipynb
 """
 import json
 from pathlib import Path
@@ -73,9 +73,96 @@ for sp in PREDICT_SPLITS:
 ]
 
 
-def build() -> dict:
+# Kaggle(T4 2장): 학습 없는 b0-* 추론만. GPU 한 장에 run 하나씩 동시에 돌린다.
+KAGGLE_CELLS = [
+    ("md", """# sqw: 베이스라인 추론 (Kaggle, T4 x2)
+준비: 오른쪽 설정에서 Accelerator **GPU T4 x2**, Internet **On**, Add Input으로 `valid.jsonl`·`valid_prompt.jsonl`이 든 비공개 데이터셋을 붙입니다.
+실행: **Save Version → Save & Run All (Commit)**. 브라우저를 닫아도 돌고, 결과는 그 버전의 Output에 `results.zip`으로 남습니다.
+이어하기: 시간이 모자라 멈췄으면 Add Input으로 이 노트북의 지난 Output을 붙이고 다시 Save & Run All 합니다."""),
+    ("code", """# 1. 설정: GPU 한 장에 하나씩, 최대 2개
+PROJECT = "sllm-qlora-way"
+RUNS = ["b0-exaone3.5-7.8b", "b0-qwen3-8b"]   # 다음: ["b0-exaone3.5-7.8b-prompt", "b0-qwen3-8b-prompt"]
+GIT_REF = "main"
+TIME_BUDGET_MIN = 600                         # 세션 한도(12시간) 전에 멈추고 결과를 남김
+REPO = "https://github.com/jasoncoder111-a11y/sllm-qlora-way"
+INPUT, WORK, TMP = "/kaggle/input", "/kaggle/working", "/kaggle/tmp"
+assert 1 <= len(RUNS) <= 2 and all(r.startswith("b0-") for r in RUNS), "학습 없는 b0- run만 됩니다"
+"""),
+    ("code", """# 2. 데이터와 지난 결과 찾기
+import os, pathlib, shutil
+data = pathlib.Path(TMP, "proj", "data")
+data.mkdir(parents=True, exist_ok=True)
+for name in ["valid.jsonl", "valid_prompt.jsonl"]:
+    # 지난 Output의 predictions/valid.jsonl과 헷갈리지 않게 거른다
+    found = [p for p in pathlib.Path(INPUT).rglob(name) if p.parent.name != "predictions"]
+    assert found, f"{name} 이 없습니다. Add Input으로 데이터셋을 붙여 주세요"
+    shutil.copy(found[0], data / name)
+    print(name, sum(1 for _ in open(data / name, encoding="utf-8")), "행")
+for run in RUNS:
+    dst = pathlib.Path(WORK, "runs", run)
+    old = [p.parent.parent for p in pathlib.Path(INPUT).rglob("predictions/valid.jsonl") if p.parent.parent.name == run]
+    if old and not dst.exists():
+        best = max(old, key=lambda d: (d / "predictions/valid.jsonl").stat().st_size)
+        shutil.copytree(best, dst)
+        print(run, "지난 결과에서 이어감")
+    dst.mkdir(parents=True, exist_ok=True)
+"""),
+    ("code", """# 3. GPU 확인, 코드 받기, 패키지 설치
+!nvidia-smi --query-gpu=index,name,memory.total --format=csv
+import subprocess
+n_gpu = len(subprocess.check_output(["nvidia-smi", "-L"], text=True).strip().splitlines())
+assert n_gpu >= len(RUNS), f"GPU {n_gpu}장. Accelerator를 GPU T4 x2로 바꿔 주세요"
+!rm -rf {TMP}/code && git clone -q {REPO} {TMP}/code && cd {TMP}/code && git checkout -q {GIT_REF} && git log -1 --oneline
+!pip install -q -r {TMP}/code/requirements-colab.txt
+!pip install -q -e {TMP}/code --no-deps
+!df -h {TMP} | tail -1; free -g | head -2
+"""),
+    ("code", """# 4. 추론 (GPU마다 run 하나). 한쪽이 실패해도 다른 쪽은 계속 돈다
+import subprocess, sys, time
+procs, logs, shown = {}, {}, {}
+for gpu, run in enumerate(RUNS):
+    d = pathlib.Path(WORK, "runs", run)
+    logs[run], shown[run] = d / "predict.log", 0
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu), "PYTHONUNBUFFERED": "1", "PYTHONPATH": f"{TMP}/code/src",
+           "HF_HOME": f"{TMP}/hf", "HF_HUB_DISABLE_PROGRESS_BARS": "1", "TOKENIZERS_PARALLELISM": "false"}
+    cmd = [sys.executable, "-m", "sqw.predict", "--config", f"{TMP}/code/projects/{PROJECT}/runs/{run}.yaml", "--split", "valid",
+           "--project_root", f"{TMP}/proj", "--out", str(d / "predictions/valid.jsonl")]
+    procs[run] = subprocess.Popen(cmd, env=env, stdout=open(logs[run], "w"), stderr=subprocess.STDOUT)
+
+def show():
+    for run, p in logs.items():
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        for l in lines[shown[run]:]:
+            print(f"[{run}] {l}", flush=True)
+        shown[run] = len(lines)
+
+t0, stopped = time.time(), False
+while any(p.poll() is None for p in procs.values()):
+    time.sleep(10)
+    show()
+    if not stopped and time.time() - t0 > TIME_BUDGET_MIN * 60:
+        stopped = True
+        print("시간 예산이 끝나 멈춥니다. 만든 결과는 남습니다")
+        for p in procs.values():
+            if p.poll() is None:
+                p.terminate()
+show()
+print({run: p.returncode for run, p in procs.items()}, "(0이면 정상)")
+"""),
+    ("code", """# 5. 요약과 results.zip (이 출력과 zip을 Claude에게 전달)
+for run in RUNS:
+    d = pathlib.Path(WORK, "runs", run)
+    pred = d / "predictions/valid.jsonl"
+    print("==", run, sum(1 for _ in open(pred, encoding="utf-8")) if pred.exists() else 0, "행")
+    print((d / "status.json").read_text() if (d / "status.json").exists() else "아직 끝나지 않음. 위 로그를 확인하세요")
+print(shutil.make_archive(f"{WORK}/results", "zip", WORK, "runs"))
+"""),
+]
+
+
+def build(src_cells=CELLS) -> dict:
     cells = []
-    for kind, src in CELLS:
+    for kind, src in src_cells:
         c = {"cell_type": "markdown" if kind == "md" else "code", "metadata": {},
              "source": src.strip("\n").splitlines(keepends=True)}
         if kind == "code":
@@ -87,6 +174,7 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
-    out = Path(__file__).with_name("train.ipynb")
-    out.write_text(json.dumps(build(), ensure_ascii=False, indent=1), encoding="utf-8")
-    print("wrote", out)
+    for name, src_cells in (("train.ipynb", CELLS), ("kaggle_baseline.ipynb", KAGGLE_CELLS)):
+        out = Path(__file__).with_name(name)
+        out.write_text(json.dumps(build(src_cells), ensure_ascii=False, indent=1), encoding="utf-8")
+        print("wrote", out)

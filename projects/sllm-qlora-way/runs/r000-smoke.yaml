@@ -1,4 +1,5 @@
 # run 설정 예시. 파일 이름 = run_id. 한 run은 base 대비 한 가지 변수만 바꾼다.
+# G3에서 모델을 고른 뒤 extends에 ../../../configs/models/<모델>.yaml을 더한다.
 extends: ../config/base.yaml
 run:
   id: r000-smoke

@@ -68,7 +68,7 @@ for sp in PREDICT_SPLITS:
     !cd /content/sqw && python -m sqw.predict --config {CFG} --split {sp} --project_root {PROJ_DIR} {a} --out {RUN_DIR}/predictions/{sp}.jsonl
 """),
     ("code", """# 9. 요약 (이 출력을 Claude에게 전달)
-!cat {RUN_DIR}/status.json; echo; tail -n 8 {RUN_DIR}/logs/train_log.jsonl; ls -la {RUN_DIR} {RUN_DIR}/predictions 2>/dev/null
+!cat {RUN_DIR}/status.json; echo; tail -n 8 {RUN_DIR}/logs/train_log.jsonl 2>/dev/null; wc -l {RUN_DIR}/predictions/*.jsonl; ls -la {RUN_DIR} {RUN_DIR}/predictions 2>/dev/null
 """),
 ]
 

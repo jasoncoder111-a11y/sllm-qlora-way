@@ -73,8 +73,12 @@ def test_train_resume_predict_score(tmp_path):
     out = run / "predictions" / "valid.jsonl"
     args = ["--config", str(cfg), "--split", "valid", "--project_root", str(proj), "--adapter", str(run / "adapter"), "--out", str(out)]
     assert predict.main(args + ["--limit", "2"]) == 0
+    with out.open("a", encoding="utf-8") as f:  # 저장 중 끊긴 줄
+        f.write('{"id": "18", "predic')
     assert predict.main(args) == 0
-    assert len(out.read_text().splitlines()) == 4
+    assert sorted(json.loads(l)["id"] for l in out.read_text().splitlines()) == ["16", "17", "18", "19"]
+    st = runstate.read_status(run)
+    assert st["state"] == "trained" and st["predict"]["valid"]["n"] == 4
     # 4) 로컬 채점
     res = score.score_file(score.load_scorer(str(proj / "eval" / "scorer.py")), [json.loads(l) for l in out.open()])
     assert res["n"] == 4 and "parse_ok" in res["metrics"]

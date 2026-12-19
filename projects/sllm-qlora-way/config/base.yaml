@@ -1,13 +1,12 @@
 # 프로젝트 기본 학습 설정. run 설정(runs/rNNN-*.yaml)이 extends로 상속해 일부만 바꾼다.
 project: sllm-qlora-way
-base_model: LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct   # 후보 비교 후 확정
-trust_remote_code: false
+# 모델은 여기 두지 않는다. run 설정이 extends 목록에 configs/models/<모델>.yaml을 함께 넣는다.
 
 data:                       # 경로는 프로젝트 루트(Colab에서는 Drive의 sqw/<project>/) 기준
   train: data/train.jsonl
   valid: data/valid.jsonl
   test: data/test.jsonl     # G1에서 고정. 최종 1회만 채점
-  max_seq_len: 2048
+  max_seq_len: 7680         # 정답 포함 최대 EXAONE 6,193 / Qwen3 7,184토큰(2026-12-19 실측). 넘는 행은 학습에서 빠진다
 
 quant: {load_in_4bit: true, quant_type: nf4, double_quant: true}
 
@@ -15,7 +14,7 @@ lora:
   r: 16
   alpha: 32
   dropout: 0.05
-  target_modules: all-linear
+  # target_modules: 비우면 모델 프리셋의 lora_targets 사용
 
 train:
   lr: 2.0e-4
@@ -32,4 +31,4 @@ train:
   gradient_checkpointing: true
 
 generate:
-  max_new_tokens: 256
+  max_new_tokens: 768       # 정답 최대 EXAONE 462 / Qwen3 569토큰

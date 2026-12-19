@@ -1,0 +1,7 @@
+# G3 베이스라인: 학습 없이 valid 추론만
+extends: [../config/base.yaml, ../../../configs/models/qwen3-8b.yaml]
+run:
+  id: b0-qwen3-8b
+  hypothesis: "학습하지 않은 Qwen3-8B는 valid F1이 속성만 보는 기준선 0.554보다 낮다"
+  changes: "학습 없음"
+  expected: "F1 0.35~0.50 [추정: 파일럿 베이스 0.405·0.474]. 모두 취약이라고 답하면 0.345"

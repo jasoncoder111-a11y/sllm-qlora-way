@@ -3,7 +3,7 @@
 계열마다 파일럿(opis-gold-benchmarks, 2026-12)에서 확인한 처리를 담는다.
 - gemma4   : 멀티모달 클래스로 로드 → 비전·오디오 타워 제거, T4(<20GiB)에서는 층별 임베딩표(PLE)를 CPU에 둠
 - qwen3    : 사전 4bit(unsloth bnb) 가중치, 채팅 템플릿에 enable_thinking=False
-- exaone3.5: trust_remote_code + 리비전 고정, 입력 임베딩 이름(wte) 보정
+- exaone3.5: 리비전 고정, 원격 코드 대신 transformers의 Llama 코드로 로드(가중치 이름만 바꿈)
 - generic  : 그 밖의 AutoModelForCausalLM
 """
 from __future__ import annotations
@@ -15,7 +15,9 @@ except ImportError:  # 로컬(설정 확인·채점)은 torch 없이 돈다. 로
 
 
 def compute_dtype():
-    if torch.cuda.is_available() and torch.cuda.is_bf16_supported():
+    """T4는 bf16을 흉내만 낸다(기본 is_bf16_supported()는 True). 그대로 쓰면 메모리 절약형 어텐션이
+    안 돼 긴 입력에서 OOM이 난다(2026-12-19 Kaggle). 하드웨어가 지원할 때만 bf16."""
+    if torch.cuda.is_available() and torch.cuda.is_bf16_supported(including_emulation=False):
         return torch.bfloat16
     return torch.float16 if torch.cuda.is_available() else torch.float32
 
@@ -63,14 +65,65 @@ def _bnb(cfg: dict):
     )
 
 
-def _patch_exaone(m: dict) -> None:
-    """EXAONE 3.5 원격 코드는 get_input_embeddings가 없어 transformers 5에서
-    enable_input_require_grads가 실패한다. 임베딩 이름 wte를 알려 준다(가중치·연산 동일)."""
-    from transformers.dynamic_module_utils import get_class_from_dynamic_module
+def _set_4bit_compute_dtype(model, dtype) -> None:
+    """사전 4bit 가중치는 저장된 설정의 계산 형식(bf16)을 따른다. 이 GPU에 맞는 형식으로 바꾼다."""
+    for mod in model.modules():
+        if getattr(mod, "compute_dtype", None) is not None and hasattr(mod, "compute_type_is_set"):
+            mod.compute_dtype = dtype
 
-    kw = {"revision": m["revision"]} if m.get("revision") else {}
-    cls = get_class_from_dynamic_module("modeling_exaone.ExaoneModel", m["id"], **kw)
-    cls._input_embed_layer = "wte"
+
+# EXAONE 3.5 가중치 이름 → Llama 이름 (정규식. transformers가 묶음은 \1 하나만 지원한다)
+EXAONE_TO_LLAMA = {
+    r"^transformer\.wte\.": "model.embed_tokens.",
+    r"^transformer\.ln_f\.": "model.norm.",
+    r"^transformer\.h\.(\d+)\.ln_1\.": r"model.layers.\1.input_layernorm.",
+    r"^transformer\.h\.(\d+)\.ln_2\.": r"model.layers.\1.post_attention_layernorm.",
+    r"^transformer\.h\.(\d+)\.attn\.attention\.out_proj\.": r"model.layers.\1.self_attn.o_proj.",
+    r"^transformer\.h\.(\d+)\.attn\.attention\.q_proj\.": r"model.layers.\1.self_attn.q_proj.",
+    r"^transformer\.h\.(\d+)\.attn\.attention\.k_proj\.": r"model.layers.\1.self_attn.k_proj.",
+    r"^transformer\.h\.(\d+)\.attn\.attention\.v_proj\.": r"model.layers.\1.self_attn.v_proj.",
+    r"^transformer\.h\.(\d+)\.mlp\.c_fc_0\.": r"model.layers.\1.mlp.gate_proj.",
+    r"^transformer\.h\.(\d+)\.mlp\.c_fc_1\.": r"model.layers.\1.mlp.up_proj.",
+    r"^transformer\.h\.(\d+)\.mlp\.c_proj\.": r"model.layers.\1.mlp.down_proj.",
+}
+
+
+def exaone_llama_config(m: dict):
+    """EXAONE 3.5의 config.json → LlamaConfig. 원격 코드를 실행하지 않고 JSON만 읽는다."""
+    import json
+    from pathlib import Path
+
+    from transformers import LlamaConfig
+
+    local = Path(m["id"]) / "config.json"
+    if not local.exists():
+        from huggingface_hub import hf_hub_download
+        local = Path(hf_hub_download(m["id"], "config.json", revision=m.get("revision")))
+    c = json.loads(local.read_text(encoding="utf-8"))
+    rope = dict(c.get("rope_parameters") or c.get("rope_scaling") or {"rope_type": "default"})
+    rope.setdefault("rope_theta", c.get("rope_theta", 10000.0))
+    return LlamaConfig(
+        vocab_size=c["vocab_size"], hidden_size=c["hidden_size"], intermediate_size=c["intermediate_size"],
+        num_hidden_layers=c["num_layers"], num_attention_heads=c["num_attention_heads"],
+        num_key_value_heads=c["num_key_value_heads"], head_dim=c.get("head_dim"), hidden_act=c["activation_function"],
+        rms_norm_eps=c["layer_norm_epsilon"], max_position_embeddings=c["max_position_embeddings"], rope_parameters=rope,
+        tie_word_embeddings=c["tie_word_embeddings"], attention_bias=False, mlp_bias=False,
+        bos_token_id=c["bos_token_id"], eos_token_id=c["eos_token_id"], pad_token_id=c["pad_token_id"])
+
+
+def _load_exaone(m: dict, kw: dict):
+    """EXAONE 3.5를 transformers의 Llama 코드로 불러온다(구조와 계산이 같고 이름만 다르다).
+    허브의 원격 코드는 transformers 5.25.1에서 오류가 나고, 고쳐도 generate의 캐시가 어긋나
+    오류 없이 틀린 글을 만든다(2026-12-19 작은 모델로 확인)."""
+    from transformers import LlamaForCausalLM
+
+    kw = {k: v for k, v in kw.items() if k != "trust_remote_code"}
+    model, info = LlamaForCausalLM.from_pretrained(
+        m["id"], config=exaone_llama_config(m), key_mapping=EXAONE_TO_LLAMA, output_loading_info=True, **kw)
+    bad = {k: sorted(map(str, info[k]))[:5] for k in ("missing_keys", "unexpected_keys", "mismatched_keys") if info.get(k)}
+    if bad:
+        raise RuntimeError(f"EXAONE 가중치 이름이 맞지 않음: {bad}")
+    return model
 
 
 def _gemma4_text_only(model, ple_offload: str = "auto") -> None:
@@ -109,12 +162,12 @@ def load_base(cfg: dict):
         kw["device_map"] = {"": 0}
         if cfg.get("quant", {}).get("load_in_4bit", True) and not m.get("prequantized"):
             kw["quantization_config"] = _bnb(cfg)
-    if fam == "exaone3.5":
-        _patch_exaone(m)
     cls = transformers.AutoModelForCausalLM
     if fam == "gemma4" and m.get("multimodal_class", True):
         cls = transformers.AutoModelForImageTextToText
-    model = cls.from_pretrained(m["id"], **kw)
+    model = _load_exaone(m, kw) if fam == "exaone3.5" else cls.from_pretrained(m["id"], **kw)
+    if m.get("prequantized"):
+        _set_4bit_compute_dtype(model, compute_dtype())
     if fam == "gemma4":
         _gemma4_text_only(model, m.get("ple_offload", "auto"))
     return model, tok

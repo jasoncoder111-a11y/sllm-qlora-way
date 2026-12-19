@@ -25,7 +25,8 @@
 | Gemma 4 E4B | HF 로그인 필요할 수 있음(이용 동의) | 노트북 5번 셀, Colab 보안 비밀 `HF_TOKEN` |
 | Qwen3-8B | 채팅 템플릿 `enable_thinking=False`를 학습·추론에 똑같이 | 템플릿이 빈 `<think></think>`를 붙임. 둘이 다르면 입력 분포가 달라짐 |
 | Qwen3-8B | 사전 4bit라 양자화 설정을 따로 넣지 않음(`prequantized: true`) | |
-| EXAONE 3.5 | `trust_remote_code` + 리비전 `553ea250` 고정, 임베딩 이름 `wte` 보정 | 허브 원격 코드. transformers 5에서 `enable_input_require_grads` 실패 방지 |
+| EXAONE 3.5 | 리비전 `553ea250` 고정, 원격 코드 대신 transformers의 Llama 코드로 로드(가중치 이름만 바꿈). LoRA 대상도 Llama 이름(`o_proj`, `gate_proj` 등) | 원격 코드는 transformers 5.25.1에서 오류가 나고, 고쳐도 `generate`의 캐시가 어긋나 오류 없이 틀린 글을 만든다. Llama 코드는 계산값이 같다(2026-12-19 확인). 파일럿 어댑터(`out_proj`, `c_fc_0` 이름)는 바로 붙지 않는다 |
+| 공통 (T4) | bf16은 하드웨어가 지원할 때만. 사전 4bit 모델의 계산 형식도 맞춤 | T4는 bf16을 흉내만 내고 메모리 절약형 어텐션이 안 돼 7천 토큰 입력에서 OOM |
 | EXAONE 3.5 | 연구 목적에만 사용. 판매하지 않는 업무 적용도 안 됨 | 라이선스 2.1a "solely for research purposes", 4.2 출력물도 연구 목적만. 업무에 쓰려면 LG 서면 허락 또는 Qwen3-8B로 교체 (2026-12-18 원문 확인) |
 
 ## 고르는 순서 (G3)

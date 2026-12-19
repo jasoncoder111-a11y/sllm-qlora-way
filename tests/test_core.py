@@ -61,7 +61,8 @@ def test_model_presets_merge():
     assert model_cfg(q)["family"] == "qwen3" and chat_kwargs(q) == {"enable_thinking": False}
     assert q["lora"]["r"] == 16 and "o_proj" in lora_targets(q)
     e = load_config(root / "b0-exaone3.5-7.8b.yaml")
-    assert model_cfg(e)["trust_remote_code"] and model_cfg(e)["revision"].startswith("553ea250")
+    assert not model_cfg(e)["trust_remote_code"] and model_cfg(e)["revision"].startswith("553ea250")
+    assert "o_proj" in lora_targets(e) and "out_proj" not in lora_targets(e)  # Llama 이름
     g = load_config(root / "b0-gemma4-e4b.yaml")
     assert "language_model" in lora_targets(g)
 

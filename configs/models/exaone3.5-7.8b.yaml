@@ -5,9 +5,9 @@ model:
   family: exaone3.5
   id: LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct  # 원본 fp32 31GB → 로드 때 4bit (약 4.9GB)
   license: EXAONE-1.1-NC
-  trust_remote_code: true
-  revision: 553ea250b9a5317231459279d5847d6cf955b9aa   # "Transformers v5" 대응판. 원격 코드 고정
-  lora_targets: [q_proj, k_proj, v_proj, out_proj, c_fc_0, c_fc_1, c_proj]
+  trust_remote_code: false   # Llama 코드로 로드한다(src/sqw/models.py _load_exaone)
+  revision: 553ea250b9a5317231459279d5847d6cf955b9aa   # 가중치·토크나이저 고정
+  lora_targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]   # Llama 이름
   colab_t4:
     max_seq_len: 4096        # 파일럿 T-A 4096, 2에폭 92스텝 (test AUC 0.976, F1 0.838)
   notes: 종료 토큰 [|endofturn|]. 추론 모드 없음(enable_thinking 넣지 말 것)

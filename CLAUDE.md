@@ -42,7 +42,7 @@ G0 업무 정의 → G1 평가 고정 → G2 데이터 → G3 베이스라인 �
 - 후보 3종: `gemma4-e4b`(Apache-2.0), `qwen3-8b`(Apache-2.0), `exaone3.5-7.8b`(**비상업 1.1-NC**). 프리셋은 `configs/models/`.
 - run 설정은 `extends: [../config/base.yaml, ../../../configs/models/<key>.yaml]`로 모델을 명시한다. 모델을 바꾸는 run은 그 자체가 "변수 하나"다.
 - G3에서 셋 다 `b0-<key>` 베이스라인 추론 → 1~2개로 좁힌 뒤 학습. 셋 다 학습하지 않는다.
-- 계열별 함정은 `src/sqw/models.py`가 처리한다: Qwen3 `enable_thinking=False`(학습·추론 동일), EXAONE 리비전 고정·`wte` 보정, Gemma 4 멀티모달 타워 제거·PLE CPU 배치. 새 계열을 넣을 때는 이 파일에 추가하고 스모크로 확인한다.
+- 계열별 함정은 `src/sqw/models.py`가 처리한다: Qwen3 `enable_thinking=False`(학습·추론 동일), EXAONE 리비전 고정·Llama 코드로 로드(원격 코드는 생성이 틀어짐), Gemma 4 멀티모달 타워 제거·PLE CPU 배치. 새 계열을 넣을 때는 이 파일에 추가하고 스모크로 확인한다.
 
 ## Colab 무료 제약과 규칙 (자세히: `docs/colab.md`)
 

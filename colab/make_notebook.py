@@ -107,15 +107,22 @@ for run in RUNS:
         print(run, "지난 결과에서 이어감")
     dst.mkdir(parents=True, exist_ok=True)
 """),
-    ("code", """# 3. GPU 확인, 코드 받기, 패키지 설치
-!nvidia-smi --query-gpu=index,name,memory.total --format=csv
-import subprocess
-n_gpu = len(subprocess.check_output(["nvidia-smi", "-L"], text=True).strip().splitlines())
-assert n_gpu >= len(RUNS), f"GPU {n_gpu}장. Accelerator를 GPU T4 x2로 바꿔 주세요"
-!rm -rf {TMP}/code && git clone -q {REPO} {TMP}/code && cd {TMP}/code && git checkout -q {GIT_REF} && git log -1 --oneline
-!pip install -q -r {TMP}/code/requirements-colab.txt
-!pip install -q -e {TMP}/code --no-deps
-!df -h {TMP} | tail -1; free -g | head -2
+    ("code", """# 3. GPU 확인, 코드 받기, 패키지 설치. 하나라도 실패하면 여기서 멈춘다
+import subprocess, sys
+def sh(cmd, hint):
+    p = subprocess.run(cmd, shell=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(p.stdout[-3000:])
+    if p.returncode:
+        raise RuntimeError(hint)
+    return p.stdout
+gpus = sh("nvidia-smi -L", "GPU가 없습니다. Settings > Accelerator를 GPU T4 x2로 바꿔 주세요")
+assert gpus.count("GPU ") >= len(RUNS), "GPU가 모자랍니다. Accelerator를 GPU T4 x2로 바꿔 주세요"
+sh(f"rm -rf {TMP}/code && git clone -q {REPO} {TMP}/code && cd {TMP}/code && git checkout -q {GIT_REF} && git log -1 --oneline",
+   "코드를 받지 못했습니다. 오른쪽 패널에서 Internet을 On으로 바꿔 주세요")
+sh(f"{sys.executable} -m pip install -q -r {TMP}/code/requirements-colab.txt", "패키지 설치 실패. 위 출력을 Claude에게 보내 주세요")
+sh(f"cd {TMP}/code && PYTHONPATH=src {sys.executable} -c 'import sqw.predict, transformers, peft, bitsandbytes, torch; print(torch.__version__, transformers.__version__)'",
+   "패키지를 불러오지 못했습니다. 위 출력을 Claude에게 보내 주세요")
+sh(f"df -h {TMP} | tail -1", "디스크 확인 실패")
 """),
     ("code", """# 4. 추론 (GPU마다 run 하나). 한쪽이 실패해도 다른 쪽은 계속 돈다
 import subprocess, sys, time
@@ -156,6 +163,8 @@ for run in RUNS:
     print("==", run, sum(1 for _ in open(pred, encoding="utf-8")) if pred.exists() else 0, "행")
     print((d / "status.json").read_text() if (d / "status.json").exists() else "아직 끝나지 않음. 위 로그를 확인하세요")
 print(shutil.make_archive(f"{WORK}/results", "zip", WORK, "runs"))
+if not any(pathlib.Path(WORK, "runs", r, "predictions/valid.jsonl").exists() for r in RUNS):
+    raise RuntimeError("두 run 모두 예측이 없습니다. 위 4번 셀 로그를 Claude에게 보내 주세요")
 """),
 ]
 

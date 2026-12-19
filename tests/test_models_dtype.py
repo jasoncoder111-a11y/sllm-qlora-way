@@ -1,0 +1,53 @@
+"""T4처럼 bf16을 흉내만 내는 GPU에서 fp16을 고르는지, 사전 4bit 층의 계산 형식을 바꾸는지 확인한다."""
+import pytest
+
+torch = pytest.importorskip("torch")
+from sqw import models  # noqa: E402
+
+
+@pytest.mark.parametrize("native,expected", [(False, "float16"), (True, "bfloat16")])
+def test_compute_dtype_needs_native_bf16(monkeypatch, native, expected):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda including_emulation=True: native or including_emulation)
+    assert models.compute_dtype() == getattr(torch, expected)
+
+
+def test_set_4bit_compute_dtype():
+    quant, plain = torch.nn.Linear(2, 2), torch.nn.Linear(2, 2)
+    quant.compute_dtype, quant.compute_type_is_set = torch.bfloat16, True
+    models._set_4bit_compute_dtype(torch.nn.Sequential(quant, plain), torch.float16)
+    assert quant.compute_dtype == torch.float16 and not hasattr(plain, "compute_dtype")
+
+
+def test_exaone_loads_as_llama(tmp_path):
+    """EXAONE 이름으로 저장한 작은 모델을 load_base로 불러와 같은 출력이 나오는지. 이름이 틀리면 멈춘다."""
+    import json
+
+    pytest.importorskip("transformers")
+    from safetensors.torch import save_file
+    from transformers import LlamaForCausalLM
+
+    conf = {"vocab_size": 64, "hidden_size": 32, "intermediate_size": 48, "num_layers": 2, "num_attention_heads": 4,
+            "num_key_value_heads": 2, "head_dim": 8, "activation_function": "silu", "layer_norm_epsilon": 1e-5,
+            "max_position_embeddings": 128, "rope_theta": 1e6, "tie_word_embeddings": False,
+            "bos_token_id": 1, "eos_token_id": 2, "pad_token_id": 0, "model_type": "exaone"}
+    (tmp_path / "config.json").write_text(json.dumps(conf))
+    m = {"id": str(tmp_path)}
+    ref = LlamaForCausalLM(models.exaone_llama_config(m)).eval()
+    back = [("model.embed_tokens", "transformer.wte"), ("model.norm", "transformer.ln_f"), ("model.layers", "transformer.h"),
+            ("input_layernorm", "ln_1"), ("post_attention_layernorm", "ln_2"), ("self_attn.o_proj", "attn.attention.out_proj"),
+            ("self_attn.", "attn.attention."), ("gate_proj", "c_fc_0"), ("up_proj", "c_fc_1"), ("down_proj", "c_proj")]
+    state = {}
+    for k, v in ref.state_dict().items():
+        for a, b in back:
+            k = k.replace(a, b)
+        state[k] = v.clone().contiguous()
+    save_file(state, tmp_path / "model.safetensors", metadata={"format": "pt"})
+    x = torch.arange(3, 23)[None]
+    got = models._load_exaone(m, {"dtype": torch.float32}).eval()
+    with torch.no_grad():
+        assert torch.equal(got(x).logits, ref(x).logits)
+    state["transformer.h.0.attn.attention.oops.weight"] = state.pop("transformer.h.0.attn.attention.q_proj.weight")
+    save_file(state, tmp_path / "model.safetensors", metadata={"format": "pt"})
+    with pytest.raises(RuntimeError, match="이름이 맞지 않음"):
+        models._load_exaone(m, {"dtype": torch.float32})

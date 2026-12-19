@@ -65,6 +65,28 @@ def _bnb(cfg: dict):
     )
 
 
+def _avoid_math_attention() -> None:
+    """T4(플래시 어텐션 없음)에서 긴 입력 OOM을 막는다.
+    transformers가 넘기는 enable_gqa=True를 PyTorch의 메모리 절약형 어텐션은 받지 않아, 길이의 제곱만큼
+    메모리를 쓰는 math 방식으로 넘어간다(2026-12-19 Kaggle). 옵션을 끄면 키·값을 미리 펼쳐 넘기며 계산은 같다."""
+    if not torch.cuda.is_available() or torch.cuda.get_device_properties(0).major >= 8:
+        return
+    import transformers.integrations.sdpa_attention as sa
+
+    if hasattr(sa, "use_gqa_in_sdpa"):
+        sa.use_gqa_in_sdpa = lambda *_a, **_k: False
+    # 실제로 절약형을 쓸 수 있는지 작은 입력으로 확인해 로그에 남긴다
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+
+    x = torch.zeros(1, 4, 8, 16, device="cuda", dtype=compute_dtype())
+    try:
+        with sdpa_kernel(SDPBackend.EFFICIENT_ATTENTION):
+            torch.nn.functional.scaled_dot_product_attention(x, x, x, is_causal=True)
+        print(f"메모리 절약형 어텐션 사용 가능 ({x.dtype})", flush=True)
+    except RuntimeError as e:
+        print("경고: 메모리 절약형 어텐션을 쓸 수 없음:", e, flush=True)
+
+
 def _set_4bit_compute_dtype(model, dtype) -> None:
     """사전 4bit 가중치는 저장된 설정의 계산 형식(bf16)을 따른다. 이 GPU에 맞는 형식으로 바꾼다."""
     for mod in model.modules():
@@ -157,6 +179,7 @@ def load_base(cfg: dict):
     m = model_cfg(cfg)
     fam = m["family"]
     tok = load_tokenizer(cfg)
+    _avoid_math_attention()
     kw = {"dtype": compute_dtype(), **hub_kwargs(m)}
     if torch.cuda.is_available():
         kw["device_map"] = {"": 0}

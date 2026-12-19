@@ -163,7 +163,8 @@ for run in RUNS:
     print("==", run, sum(1 for _ in open(pred, encoding="utf-8")) if pred.exists() else 0, "행")
     print((d / "status.json").read_text() if (d / "status.json").exists() else "아직 끝나지 않음. 위 로그를 확인하세요")
 print(shutil.make_archive(f"{WORK}/results", "zip", WORK, "runs"))
-if not any(pathlib.Path(WORK, "runs", r, "predictions/valid.jsonl").exists() for r in RUNS):
+preds = [pathlib.Path(WORK, "runs", r, "predictions/valid.jsonl") for r in RUNS]
+if not any(p.exists() and p.stat().st_size for p in preds):
     raise RuntimeError("두 run 모두 예측이 없습니다. 위 4번 셀 로그를 Claude에게 보내 주세요")
 """),
 ]

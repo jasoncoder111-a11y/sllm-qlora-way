@@ -51,3 +51,38 @@ def test_exaone_loads_as_llama(tmp_path):
     save_file(state, tmp_path / "model.safetensors", metadata={"format": "pt"})
     with pytest.raises(RuntimeError, match="이름이 맞지 않음"):
         models._load_exaone(m, {"dtype": torch.float32})
+
+
+@pytest.mark.parametrize("major", [7, 8])
+def test_gqa_option_off_only_without_flash(monkeypatch, major):
+    """T4(major 7)에서는 enable_gqa 없이, 키·값을 펼쳐 넘긴다. 출력은 같아야 한다."""
+    import types
+
+    pytest.importorskip("transformers")
+    import transformers.integrations.sdpa_attention as sa
+    from transformers import LlamaConfig, LlamaForCausalLM
+
+    F, orig, seen = torch.nn.functional, torch.nn.functional.scaled_dot_product_attention, []
+
+    def spy(q, k, v, **kw):
+        seen.append((bool(kw.get("enable_gqa")), q.shape[1] == k.shape[1]))
+        return orig(q, k, v, **kw)
+
+    monkeypatch.setattr(F, "scaled_dot_product_attention", spy)
+    monkeypatch.setattr(sa, "use_gqa_in_sdpa", lambda *a, **k: True)
+    model = LlamaForCausalLM(LlamaConfig(vocab_size=64, hidden_size=32, intermediate_size=48, num_hidden_layers=1,
+                                         num_attention_heads=4, num_key_value_heads=2)).eval()
+    x = torch.arange(3, 23)[None]
+    with torch.no_grad():
+        want = model(x).logits
+        assert seen[-1] == (True, False)
+        real_zeros = torch.zeros
+        monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+        monkeypatch.setattr(torch.cuda, "get_device_properties", lambda *_: types.SimpleNamespace(major=major))
+        monkeypatch.setattr(models, "compute_dtype", lambda: torch.float32)
+        monkeypatch.setattr(torch, "zeros", lambda *a, **k: real_zeros(*a, **{**k, "device": "cpu"}))
+        models._avoid_math_attention()
+        monkeypatch.setattr(torch, "zeros", real_zeros)
+        got = model(x).logits
+    assert seen[-1] == ((False, True) if major < 8 else (True, False))
+    assert torch.allclose(got, want, atol=1e-5)

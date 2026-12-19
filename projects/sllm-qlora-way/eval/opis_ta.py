@@ -2,10 +2,10 @@
 
 운영 조건(serve): 보고서 전체 문단에서 BM25가 속성별 발췌를 고른다. 정답 근거 문단을 앞에 넣지 않는다.
   - 문단: 파일럿 S0 전처리 결과 `data/preprocessed/<case>/paragraphs.jsonl` (para_id, header, text, pdf_page ...)
-  - 질의: "<속성코드> <속성명> <정의>", 예산 2,048 추정 토큰, 최소 1,536
+  - 질의: "<속성코드> <속성명> <정의>", 예산 4,096 추정 토큰(2026-12-19 결정, 파일럿은 2,048)
   - BM25(k1=1.5, b=0.75), 토큰 = 단어 + 한글 2글자 묶음, 동점은 (pdf_page, para_id) 순, 발췌는 점수 순서로 나열
 
-이 알고리즘·프롬프트는 파일럿 학습 데이터를 만든 코드와 글자까지 같아야 한다:
+이 알고리즘·프롬프트는 예산을 2,048로 두면 파일럿 학습 데이터를 만든 코드와 글자까지 같아야 한다:
   worldinyj/opis-gold-benchmarks scripts/build_qlora_dataset.py (정답 근거 선배치 제외)
   gold/qlora/exaone3.5-7.8b/colab_t4/webapp/pipeline.py (BM25Index, ta_messages)
 tests/test_opis_eval.py가 파일럿 T-A의 비취약 예제(정답 근거 선배치가 없던 예제)로 재현을 확인한다.
@@ -15,7 +15,7 @@ tests/test_opis_eval.py가 파일럿 T-A의 비취약 예제(정답 근거 선�
       --preprocessed <opis 저장소>/data/preprocessed --cases ROOT-101,ROOT-102 \
       --labels <labels.jsonl> --out <serve.jsonl>
   labels.jsonl 한 줄: {"case_id", "attribute", "vulnerable", "rationale", "evidence": [{"span_id","quote"}],
-                      "source": "ai_consensus|human", "generator": "..."}
+                      "source": "ai_consensus|ai_panel|human", "generator": "..."}
   --labels 없이 실행하면 정답 자리가 빈 프롬프트만 만든다(확인용, 채점 불가).
 """
 from __future__ import annotations
@@ -33,7 +33,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TAXONOMY_PATH = HERE / "taxonomy.json"
 
-BUDGET_TOKENS = 2048
+BUDGET_TOKENS = 4096
+PILOT_BUDGET_TOKENS = 2048  # 파일럿 재현 테스트용
 EXCERPT_MIN_TOKENS = 1536
 K1, B = 1.5, 0.75
 QUOTE_MAX_CHARS = 200
@@ -279,12 +280,18 @@ def postprocess(text: str, spans: dict[str, str], fuzzy: float = FUZZY_THRESHOLD
     j = parse_lenient(text)
     vuln = bool(j) and j.get("vulnerable") is True
     ev = j.get("evidence") if j and isinstance(j.get("evidence"), list) else []
-    marks = []
+    marks, kept_spans = [], set()  # kept_spans: 남은 인용이 실제로 있는 문단(moved는 교정된 문단)
     for e in ev:
-        if isinstance(e, dict):
-            marks.append(check_quote(str(e.get("span_id", "")), str(e.get("quote", "")), spans, fuzzy))
-        else:
+        if not isinstance(e, dict):
             marks.append("dropped")
+            continue
+        sid, quote = str(e.get("span_id", "")), str(e.get("quote", ""))
+        mark = check_quote(sid, quote, spans, fuzzy)
+        marks.append(mark)
+        if mark in ("exact", "fuzzy"):
+            kept_spans.add(sid)
+        elif mark == "moved":
+            kept_spans |= {k for k, t in spans.items() if norm_match(quote) in norm_match(t)}
     c = Counter(marks)
     return {
         "vulnerable": vuln,
@@ -295,6 +302,7 @@ def postprocess(text: str, spans: dict[str, str], fuzzy: float = FUZZY_THRESHOLD
         "dropped": c["dropped"],
         "kept_strict": c["exact"] + c["moved"],
         "kept": c["exact"] + c["moved"] + c["fuzzy"],
+        "kept_spans": sorted(kept_spans),
     }
 
 

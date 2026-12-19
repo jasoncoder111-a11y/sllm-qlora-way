@@ -104,6 +104,31 @@ def test_scorer_metrics():
     assert "f1_ci95" in m
 
 
+def test_scorer_cite_gold_match():
+    S = _scorer()
+    meta = {"excerpt_ids": IDS, "spans": SPANS}
+
+    def ev(span, quote):
+        return J(vulnerable=True, rationale="r", evidence=[{"span_id": span, "quote": quote}])
+
+    gold = ev("C-p001-01", "절차서를 미소지한")
+    other = ev("C-p001-02", "구두로만 전달되었다")
+    cases = [
+        (gold, gold, True),                                        # 같은 문단
+        (ev("C-p001-02", "절차서를 미소지한"), gold, True),         # span_id만 틀림: 교정된 문단으로 본다
+        (other, gold, False),                                      # 실재하지만 다른 문단
+        (ev("C-p001-01", "전혀 다른 문장이다"), gold, False),       # 버려진 인용
+        (J(vulnerable=False, rationale="", evidence=[]), gold, None),   # 미탐은 분모에서 뺀다
+        (gold, J(vulnerable=False, rationale="", evidence=[]), None),   # 오탐도 뺀다
+        (gold, ev("Z", "발췌 밖 문단"), None),                      # 정답 근거가 발췌에 없음
+    ]
+    items = [S.score_one(p, r, {"id": "x", "group": "A", "meta": meta}) for p, r, _ in cases]
+    assert [i["gold_match"] for i in items] == [w for _, _, w in cases]
+    m = S.aggregate(items)
+    assert m["cite_gold_match"] == 0.5 and m["cite_gold_match_n"] == 4
+    assert S.aggregate(items[4:])["cite_gold_match"] is None
+
+
 def test_scorer_rejects_bad_reference():
     S = _scorer()
     with pytest.raises(ValueError):
@@ -127,7 +152,7 @@ def test_reproduces_pilot_ta_negatives():
         c = r["case_id"]
         if c not in cache:
             cache[c] = T.BM25Index(T.load_paragraphs(repo / "data" / "preprocessed", c))
-        exc, _ = cache[c].excerpt(T.attribute_query(tax[r["attribute"]]))
+        exc, _ = cache[c].excerpt(T.attribute_query(tax[r["attribute"]]), T.PILOT_BUDGET_TOKENS)
         assert T.ta_user(c, tax[r["attribute"]], exc) == r["messages"][1]["content"], r["example_id"]
         n += 1
     assert n > 700

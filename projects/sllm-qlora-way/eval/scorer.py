@@ -12,6 +12,9 @@ predictions 한 줄: {"id", "group"(사건), "prediction", "reference", "meta": 
                          후처리: 지정 문단에 그대로(exact) → 다른 발췌 문단에 그대로(moved, span_id 교정)
                                  → 지정 문단과 유사도 ≥ FUZZY_THRESHOLD(fuzzy) → 아니면 버림
   참고 cite_secured_strict(퍼지 없이), quote_real_raw(후처리 전 인용 실재율 = exact/전체 인용),
+       cite_gold_match(정답·예측이 모두 취약이고 정답 근거 문단이 발췌에 1개 이상 있는 행 중,
+         남은 인용이 정답 근거와 같은 문단을 1개 이상 가리키는 비율. 분모는 cite_gold_match_n.
+         다른 문단의 인용도 옳을 수 있으므로 합격 기준으로 쓰지 않는다),
        quote_dropped_rate, precision, recall, tp/fp/fn/tn, f1_ci95(사건 단위 부트스트랩 2,000회, seed 0)
 """
 from __future__ import annotations
@@ -37,12 +40,14 @@ def score_one(prediction: str, reference: str, row: dict) -> dict:
     pp = T.postprocess(prediction, spans)
     errs = T.format_errors(prediction, meta.get("excerpt_ids") or list(spans))
     gold, pred = ref["vulnerable"], pp["vulnerable"]
+    gold_spans = {e["span_id"] for e in ref.get("evidence") or []} & set(spans) if gold else set()
     return {
         "group": row.get("group") or meta.get("case_id"),
         "gold": gold,
         "pred": pred,
         "format_ok": not errs,
         "format_errors": errs,
+        "gold_match": bool(gold_spans & set(pp["kept_spans"])) if pred and gold_spans else None,
         **{k: pp[k] for k in ("n_quotes", "exact", "moved", "fuzzy", "dropped", "kept_strict", "kept")},
     }
 
@@ -74,6 +79,7 @@ def aggregate(per_item: list[dict]) -> dict:
     n = len(per_item)
     m = _prf(per_item)
     pos_pred = [i for i in per_item if i["pred"]]
+    matchable = [i["gold_match"] for i in per_item if i["gold_match"] is not None]
     quotes = sum(i["n_quotes"] for i in per_item)
     errs: dict[str, int] = {}
     for i in per_item:
@@ -87,6 +93,8 @@ def aggregate(per_item: list[dict]) -> dict:
         "format_rate": sum(i["format_ok"] for i in per_item) / n if n else 0.0,
         "cite_secured": sum(1 for i in pos_pred if i["kept"] >= 1) / len(pos_pred) if pos_pred else None,
         "cite_secured_strict": sum(1 for i in pos_pred if i["kept_strict"] >= 1) / len(pos_pred) if pos_pred else None,
+        "cite_gold_match": sum(matchable) / len(matchable) if matchable else None,
+        "cite_gold_match_n": len(matchable),
         "quote_real_raw": sum(i["exact"] for i in per_item) / quotes if quotes else None,
         "quote_dropped_rate": sum(i["dropped"] for i in per_item) / quotes if quotes else None,
         "quotes_moved": sum(i["moved"] for i in per_item),

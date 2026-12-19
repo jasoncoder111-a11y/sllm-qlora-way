@@ -24,6 +24,7 @@ for p in sorted((repo / "data/preprocessed").glob("ROOT-*/paragraphs.jsonl")):
     files[f"data/preprocessed/{p.parent.name}/paragraphs.jsonl"] = p
 for p in sorted((repo / "sources_local").glob("ROOT-1*.pdf")):
     files[f"data/pdf/{p.name}"] = p
+top = Path(a.out).stem  # 압축을 풀면 zip과 같은 이름의 폴더가 생긴다
 buf = io.StringIO(newline="")
 w = csv.writer(buf)
 w.writerow(["관리번호", "사건ID", "발생일", "파일명", "링크"])
@@ -31,6 +32,6 @@ for c in json.loads((repo / "index/drive_sources_38.json").read_text(encoding="u
     w.writerow([c["queue_id"], c["event_id"], c["event_date"], c["drive_name"], f"https://drive.google.com/file/d/{c['drive_id']}/view"])
 with zipfile.ZipFile(a.out, "x", zipfile.ZIP_DEFLATED) as z:
     for name, p in files.items():
-        z.write(p, f"opis-trackF/{name}")
-    z.writestr("opis-trackF/data/pdf_links_38.csv", "\ufeff" + buf.getvalue())
+        z.write(p, f"{top}/{name}")
+    z.writestr(f"{top}/data/pdf_links_38.csv", "\ufeff" + buf.getvalue())
 print(f"{len(files) + 1}개 파일, {Path(a.out).stat().st_size / 1e6:.1f}MB → {a.out}")

@@ -4,7 +4,8 @@
 
 ## 상태
 - 현재 단계: G1 평가 고정 완료 (2026-12-19 사용자 승인, v1) → G2 데이터
-- 다음 할 일: 트랙 F 도구의 인용 줄 끊김을 고친 뒤 기존 38건 124행 실행 → train·valid 만들기(`/build-dataset`) → 누수 검사 다시
+- 다음 할 일: 사용자가 Windows에서 Drive `opis-trackF2.zip`으로 기존 38건 124행 실행(`--set train`) → 결과 확인 → train·valid 만들기(`/build-dataset`) → 누수 검사 다시
+- 확인 필요 (G2): 기존 38건 검토큐 559행 중 124행만 검수한다. 나머지 435행(취약 0표·근거 부족 다수)을 비취약으로 둘지, 학습에서 뺄지, 표본 검수할지 정해야 한다
 - 트랙 F test 완료 (2026-12-19): 248행(필수 90 + 추가 158), weak 86 / not_weak 162, 미확정 0, 추정 $42.37, 모두 claude-fable-5-2. 세 명 일치 0.811·0.848, kappa 0.813·0.837. 결과 Drive `trackF_out_extra.zip`, 해시·행 구성·인용 재검증 통과. 알려진 잡음: 취약을 넓게 잡는 경향, PA2·QA3은 비슷한 쟁점에서 판정이 엇갈림(고치지 않고 트랙 H와 비교)
 - test 정답 600행: `data/test15_labels_trackF.jsonl`(생성 `eval/build_test_labels.py`, Drive `data/labels/`에 사본). weak 146(합의 60 + 트랙 F 86) / not_weak 454. v1로 고정
 - 진행 중 (2026-12-18): test용 새 사건 15건(ROOT-101~115) 확보·S0 완료(로컬 `~/Documents/opis-test15`, push 없음). 3-AI 라벨 통합 완료(2026-12-19, test15 커밋 후 Drive `data/labels/OPIS_test15_3AI_Master.xlsx`): 600행 중 weak 확정 60, not_weak 확정 292, 전문가 검토큐 248(취약 1표 24, 감사 이견 26, 근거 부족 다수 198). 검수 파일은 53건 통합본 `data/labels/OPIS_53건_3AI_검수통합.xlsx`의 `전문가_검토큐` 시트 하나만 쓴다(807행, 필수 214 = test 90 + train·valid 124, 판정 입력 전. 생성 `eval/make_combined_review.py`). test 표본 목록은 `review90_manifest.json`. `OPIS_test15_검수90.xlsx`는 통합본으로 대체. 운영 조건 발췌 `eval/opis_ta.py`와 채점기 `eval/scorer.py`는 v1로 고정

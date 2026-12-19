@@ -39,7 +39,10 @@ EXCERPT_MIN_TOKENS = 1536
 K1, B = 1.5, 0.75
 QUOTE_MAX_CHARS = 200
 EVIDENCE_MAX = 3
-FUZZY_THRESHOLD = 0.80  # [추정] PROJECT.md 결정 대기. 0이면 퍼지 복구를 끈다.
+FUZZY_THRESHOLD = 0.80  # 2026-12-19 확정. 0이면 퍼지 복구를 끈다.
+# test 사건(ROOT-101~109)의 제목·원인 분류가 실린 학습용 보고서 문단. build에서 뺀다(2026-12-19 누수 검사).
+LEAK_PARA_PREFIXES = ("ROOT-013-p014-02", "ROOT-013-p032-", "ROOT-013-p033-", "ROOT-013-p034-", "ROOT-013-p035-",
+                      "ROOT-027-p010-01")
 
 TA_SYSTEM = (
     "당신은 한국수력원자력(KHNP) 원자력안전문화 10원칙·40속성 기준으로 원전 사건조사보고서를 판정하는 전문가입니다.\n"
@@ -134,6 +137,10 @@ def ta_user(case_id: str, attr: dict, excerpt: str) -> str:
         f"[보고서 발췌]\n{excerpt}\n\n"
         f"[과제] 위 발췌만을 근거로 {attr['code']} 속성의 취약 여부를 JSON으로 판정하세요."
     )
+
+
+def drop_leaky(paragraphs: list[dict]) -> list[dict]:
+    return [p for p in paragraphs if not p["para_id"].startswith(LEAK_PARA_PREFIXES)]
 
 
 def build_case_rows(case_id: str, paragraphs: list[dict], taxonomy: list[dict],
@@ -334,7 +341,7 @@ def main(argv=None) -> int:
         lab = labels.get(case)
         if a.labels:
             missing += [f"{case}-{t['code']}" for t in tax if t["code"] not in (lab or {})]
-        rows += build_case_rows(case, load_paragraphs(Path(a.preprocessed), case), tax, lab)
+        rows += build_case_rows(case, drop_leaky(load_paragraphs(Path(a.preprocessed), case)), tax, lab)
     if missing:
         print(f"[오류] 정답이 없는 사건×속성 {len(missing)}개: {missing[:10]}", file=sys.stderr)
         return 1

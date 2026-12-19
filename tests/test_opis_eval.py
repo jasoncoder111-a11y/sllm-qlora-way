@@ -58,6 +58,11 @@ def test_build_rows_shape():
     assert rows[0]["meta"]["gold_span_in_excerpt"] is True and rows[0]["group"] == "C"
 
 
+def test_drop_leaky():
+    ids = ["ROOT-013-p014-01", "ROOT-013-p014-02", "ROOT-013-p032-05", "ROOT-013-p035-04", "ROOT-013-p036-01", "ROOT-027-p010-01", "ROOT-027-p010-02"]
+    assert [p["para_id"] for p in T.drop_leaky([{"para_id": i} for i in ids])] == ["ROOT-013-p014-01", "ROOT-013-p036-01", "ROOT-027-p010-02"]
+
+
 def test_format_errors():
     ok = J(vulnerable=True, rationale="이유", evidence=[{"span_id": "C-p001-01", "quote": "절차서를 미소지한"}])
     assert T.format_errors(ok, IDS) == []

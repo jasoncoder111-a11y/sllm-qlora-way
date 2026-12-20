@@ -192,6 +192,8 @@ def load_base(cfg: dict):
     cls = transformers.AutoModelForCausalLM
     if fam == "gemma4" and m.get("multimodal_class", True):
         cls = transformers.AutoModelForImageTextToText
+    if fam == "gemma4":  # 허브의 사전 컴파일 커널로 층을 바꿔 끼우지 않는다(파일럿과 같은 조건)
+        kw["use_kernels"] = False
     model = _load_exaone(m, kw) if fam == "exaone3.5" else cls.from_pretrained(m["id"], **kw)
     if m.get("prequantized"):
         _set_4bit_compute_dtype(model, compute_dtype())

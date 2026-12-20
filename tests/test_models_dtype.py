@@ -88,6 +88,37 @@ def test_gqa_option_off_only_without_flash(monkeypatch, major):
     assert torch.allclose(got, want, atol=1e-5)
 
 
+def test_gemma4_text_only_generates_and_stops(tmp_path, monkeypatch):
+    """작은 Gemma 4를 load_base로 불러와(타워 제거, 층별 임베딩 CPU 훅, 허브 커널 끔) 캐시 생성이 맞고 <turn|>에서 멈추는지."""
+    import types
+
+    transformers = pytest.importorskip("transformers")
+    if not hasattr(transformers, "Gemma4Config"):
+        pytest.skip("Gemma 4를 지원하지 않는 transformers")
+    tiny = {"num_hidden_layers": 1, "hidden_size": 32, "intermediate_size": 64, "num_attention_heads": 2}
+    conf = transformers.Gemma4Config(
+        text_config={**tiny, "num_hidden_layers": 4, "num_key_value_heads": 1, "head_dim": 16, "vocab_size": 512,
+                     "vocab_size_per_layer_input": 512, "hidden_size_per_layer_input": 8, "num_kv_shared_layers": 0,
+                     "layer_types": ["sliding_attention", "full_attention"] * 2, "sliding_window": 16},
+        vision_config={**tiny, "num_key_value_heads": 2, "head_dim": 16}, audio_config=tiny, eos_token_id=[1, 106])
+    torch.manual_seed(0)
+    transformers.AutoModelForImageTextToText.from_config(conf).save_pretrained(tmp_path)
+    (tmp_path / "generation_config.json").unlink(missing_ok=True)  # 허브의 QAT 저장소에는 없다
+    monkeypatch.setattr(models, "load_tokenizer", lambda cfg: types.SimpleNamespace())
+    model, _ = models.load_base({"model": {"id": str(tmp_path), "family": "gemma4", "ple_offload": "cpu"}})
+    model.eval()
+    assert model.model.vision_tower is None and model.model.audio_tower is None and not model.use_kernels
+    x = torch.arange(110, 160)[None]
+    with torch.no_grad():
+        y = x
+        for _ in range(6):
+            y = torch.cat([y, model(input_ids=y, use_cache=False).logits[:, -1:].argmax(-1)], 1)
+        got = model.generate(input_ids=x, max_new_tokens=6, do_sample=False, pad_token_id=0)
+        assert torch.equal(got, y[:, : got.shape[1]]) and got.shape[1] > x.shape[1]
+        model.lm_head.register_forward_hook(lambda m, i, out: out.index_fill(-1, torch.tensor([106]), 1e4))
+        assert model.generate(input_ids=x, max_new_tokens=6, do_sample=False, pad_token_id=0).shape[1] == x.shape[1] + 1
+
+
 def test_prequantized_bf16_becomes_fp16(tmp_path, monkeypatch):
     """bf16으로 저장한 사전 4bit Qwen3을 T4 조건으로 불러오면 어텐션 입력이 모두 fp16이어야 한다."""
     import types

@@ -23,6 +23,7 @@
 |---|---|---|
 | Gemma 4 E4B | 멀티모달 클래스로 로드 후 비전·오디오 타워 제거, T4에서 층별 임베딩표(5.25GiB)를 CPU에 둠, LoRA는 언어 모델 층만 | 메모리. `prepare_model_for_kbit_training`은 OOM(I4) |
 | Gemma 4 E4B | HF 로그인 필요할 수 있음(이용 동의) | 노트북 5번 셀, Colab 보안 비밀 `HF_TOKEN` |
+| Gemma 4 E4B | 리비전 `476025a0` 고정, 허브의 사전 컴파일 커널 끔(`use_kernels=False`) | 파일럿과 같은 조건. 커널을 끼운 상태는 시험하지 않음 |
 | Qwen3-8B | 채팅 템플릿 `enable_thinking=False`를 학습·추론에 똑같이 | 템플릿이 빈 `<think></think>`를 붙임. 둘이 다르면 입력 분포가 달라짐 |
 | Qwen3-8B | 사전 4bit라 양자화 설정을 따로 넣지 않음(`prequantized: true`) | |
 | EXAONE 3.5 | 리비전 `553ea250` 고정, 원격 코드 대신 transformers의 Llama 코드로 로드(가중치 이름만 바꿈). LoRA 대상도 Llama 이름(`o_proj`, `gate_proj` 등) | 원격 코드는 transformers 5.25.1에서 오류가 나고, 고쳐도 `generate`의 캐시가 어긋나 오류 없이 틀린 글을 만든다. Llama 코드는 계산값이 같다(2026-12-19 확인). 파일럿 어댑터(`out_proj`, `c_fc_0` 이름)는 바로 붙지 않는다 |

@@ -3,6 +3,7 @@ model:
   key: gemma4-e4b
   family: gemma4
   id: google/gemma-4-E4B-it-qat-q4_0-unquantized   # QAT 원본(bf16 15.9GB) → 로드 때 4bit NF4
+  revision: 476025a01dbf99361c062bbeca3d6a76bb4c4566   # 가중치·토크나이저 고정(파일럿과 같음)
   license: Apache-2.0
   ple_offload: auto          # T4(<20GiB)면 embed_tokens_per_layer(5.25GiB)를 CPU에
   # 언어 모델 층의 attention·MLP에만 LoRA (비전·오디오 제외)

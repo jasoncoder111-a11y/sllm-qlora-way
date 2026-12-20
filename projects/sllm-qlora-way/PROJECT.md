@@ -3,8 +3,8 @@
 > 이 파일이 프로젝트의 단일 진실원(SSOT)이다. Claude는 작업 시작 시 이 파일과 `runs/LEDGER.md`부터 읽는다. 지난 과정은 `HISTORY.md`에 있다.
 
 ## 상태
-- 현재 단계: G2 완료(2026-12-19) → G3 베이스라인 진행 중(6개 중 1개 완료. Gemma 2개 추가)
-- 다음 할 일: 코드 push → Kaggle에서 `b0-gemma4-e4b`와 `b0-qwen3-8b`를 동시에, 이어서 `-prompt` 3개 실행(valid만) → 로컬 채점 → 모델 선택
+- 현재 단계: G2 완료(2026-12-19) → G3 베이스라인 진행 중(6개 중 3개 완료: 프롬프트 개선 전 세 모델)
+- 다음 할 일: Kaggle에서 `b0-gemma4-e4b-prompt`와 `b0-qwen3-8b-prompt`를 동시에, 이어서 `b0-exaone3.5-7.8b-prompt` 실행(valid만) → 로컬 채점 → 모델 선택
 - 트랙 F 기존 38건 완료 (2026-12-19): 124행, weak 103 / not_weak 21, 미확정 0, 추정 $52.14(트랙 F 합계 $94.51), 모두 claude-fable-5-2·high. 세 명 일치 0.742, kappa 0.561. 결과 Drive `trackF_out_train.zip`, 정답 `data/labels/train38_labels_trackF.jsonl`
 - 트랙 F test 완료 (2026-12-19): 248행(필수 90 + 추가 158), weak 86 / not_weak 162, 미확정 0, 추정 $42.37, 모두 claude-fable-5-2. 세 명 일치 0.811·0.848, kappa 0.813·0.837. 결과 Drive `trackF_out_extra.zip`, 해시·행 구성·인용 재검증 통과. 알려진 잡음: 취약을 넓게 잡는 경향, PA2·QA3은 비슷한 쟁점에서 판정이 엇갈림(고치지 않고 트랙 H와 비교)
 - test 정답 600행: `data/test15_labels_trackF.jsonl`(생성 `eval/build_test_labels.py`, Drive `data/labels/`에 사본). weak 146(합의 60 + 트랙 F 86) / not_weak 454. v1로 고정
@@ -88,8 +88,8 @@
 | 모델 | 크기 | 라이선스 | 한국어 | T4 적합 | 베이스라인 점수 |
 |---|---|---|---|---|---|
 | EXAONE-3.5-7.8B-Instruct | 7.8B | EXAONE 1.1-NC (연구 목적만) | 지원 | valid 추론 최대 6.33GB | valid F1 0.3971 (AI 검수 정답 기준) |
-| Qwen3-8B | 8B | Apache-2.0 | 지원 | 파일럿에서 실행 | G3에서 다시 측정 |
-| Gemma 4 E4B (QAT) | 실효 4B | Apache-2.0 | 지원 | 이 프로젝트 길이(최대 6,464 / 프롬프트 개선판 8,987토큰)로는 아직 확인 안 됨 | G3에서 측정 |
+| Qwen3-8B | 8B | Apache-2.0 | 지원 | valid 추론 최대 8.6GB | valid F1 0.3958 (AI 검수 정답 기준) |
+| Gemma 4 E4B (QAT) | 실효 4B | Apache-2.0 | 지원 | valid 추론 최대 8.67GB. 프롬프트 개선판(최대 8,987토큰)은 아직 확인 안 됨 | valid F1 0.5211 (AI 검수 정답 기준) |
 
 ## 결정 기록
 - 2026-12-18: 사용자는 안전문화 담당자, 목적은 연구. 입력은 BM25 자동 발췌.

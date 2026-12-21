@@ -81,7 +81,7 @@ KAGGLE_CELLS = [
 이어하기: 시간이 모자라 멈췄으면 Add Input으로 이 노트북의 지난 Output을 붙이고 다시 Save & Run All 합니다."""),
     ("code", """# 1. 설정: GPU 한 장에 하나씩, 최대 2개
 PROJECT = "sllm-qlora-way"
-RUNS = ["b0-gemma4-e4b-prompt", "b0-qwen3-8b-prompt"]   # 다음: ["b0-exaone3.5-7.8b-prompt"]
+RUNS = ["b0-exaone3.5-7.8b-prompt"]   # 마지막 베이스라인. GPU 1장만 씀
 GIT_REF = "main"
 TIME_BUDGET_MIN = 600                         # 세션 한도(12시간) 전에 멈추고 결과를 남김
 REPO = "https://github.com/jasoncoder111-a11y/sllm-qlora-way"

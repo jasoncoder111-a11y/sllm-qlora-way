@@ -1,6 +1,6 @@
 """Colab·Kaggle 노트북 생성기. 노트북을 손으로 고치지 말고 이 파일을 고친 뒤 다시 만든다.
 
-  python colab/make_notebook.py   ->  colab/train.ipynb, colab/kaggle_baseline.ipynb
+  python colab/make_notebook.py   ->  colab/train.ipynb, colab/kaggle_baseline.ipynb, colab/kaggle_train.ipynb
 """
 import json
 from pathlib import Path
@@ -170,6 +170,107 @@ if not any(p.exists() and p.stat().st_size for p in preds):
 ]
 
 
+# Kaggle(T4): QLoRA 학습 + valid 추론. GPU 한 장만 쓴다(4bit 모델은 여러 장으로 나누지 않음).
+KAGGLE_TRAIN_CELLS = [
+    ("md", """# sqw: QLoRA 학습 (Kaggle, T4)
+준비: 오른쪽 설정에서 Accelerator **GPU T4 x2**(한 장만 씀), Internet **On**, Add Input으로 `train.jsonl`·`valid.jsonl`이 든 비공개 데이터셋을 붙입니다. `test.jsonl`은 올리지 않습니다.
+실행: **Save Version → Save & Run All (Commit)**. 결과는 그 버전의 Output에 `results.zip`으로 남습니다.
+이어하기: 시간이 모자라 멈췄으면 Add Input으로 이 노트북의 지난 Output을 붙이고 다시 Save & Run All 합니다(체크포인트에서 이어감)."""),
+    ("code", """# 1. 설정
+PROJECT = "sllm-qlora-way"
+RUN_ID = "r000-smoke"          # projects/<PROJECT>/runs/<RUN_ID>.yaml
+SMOKE_STEPS = 8                # 0이면 본 학습. 스모크는 가장 긴 행부터 8 step
+GIT_REF = "main"
+TIME_BUDGET_MIN = 600          # 학습이 이 시간을 넘으면 저장 후 멈춤(세션 12시간)
+REPO = "https://github.com/jasoncoder111-a11y/sllm-qlora-way"
+INPUT, WORK, TMP = "/kaggle/input", "/kaggle/working", "/kaggle/tmp"
+assert not RUN_ID.startswith("b0-"), "b0- run은 kaggle_baseline.ipynb로 돌립니다"
+"""),
+    ("code", """# 2. 데이터와 지난 결과 찾기
+import hashlib, os, pathlib, shutil
+data = pathlib.Path(TMP, "proj", "data")
+data.mkdir(parents=True, exist_ok=True)
+for name in ["train.jsonl", "valid.jsonl"]:
+    found = [p for p in pathlib.Path(INPUT).rglob(name) if p.parent.name != "predictions"]
+    assert found, f"{name} 이 없습니다. Add Input으로 데이터셋을 붙여 주세요"
+    shutil.copy(found[0], data / name)
+    sha = hashlib.sha256((data / name).read_bytes()).hexdigest()
+    print(name, sum(1 for _ in open(data / name, encoding="utf-8")), "행", "sha256", sha[:8])
+run_dir = pathlib.Path(WORK, "runs", RUN_ID)
+old = [p.parent for p in pathlib.Path(INPUT).rglob("status.json") if p.parent.name == RUN_ID]
+if old and not run_dir.exists():
+    shutil.copytree(old[0], run_dir)
+    print("지난 결과에서 이어감:", sorted(x.name for x in (run_dir / "checkpoints").glob("checkpoint-*")) if (run_dir / "checkpoints").exists() else "체크포인트 없음")
+run_dir.mkdir(parents=True, exist_ok=True)
+"""),
+    ("code", """# 3. GPU 확인, 코드 받기, 패키지 설치. 하나라도 실패하면 여기서 멈춘다
+import subprocess, sys
+def sh(cmd, hint):
+    p = subprocess.run(cmd, shell=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(p.stdout[-3000:])
+    if p.returncode:
+        raise RuntimeError(hint)
+    return p.stdout
+sh("nvidia-smi -L", "GPU가 없습니다. Settings > Accelerator를 GPU T4 x2로 바꿔 주세요")
+sh(f"rm -rf {TMP}/code && git clone -q {REPO} {TMP}/code && cd {TMP}/code && git checkout -q {GIT_REF} && git log -1 --oneline",
+   "코드를 받지 못했습니다. 오른쪽 패널에서 Internet을 On으로 바꿔 주세요")
+sh(f"{sys.executable} -m pip install -q -r {TMP}/code/requirements-colab.txt", "패키지 설치 실패. 위 출력을 Claude에게 보내 주세요")
+sh(f"cd {TMP}/code && PYTHONPATH=src {sys.executable} -c 'import sqw.train, sqw.predict, transformers, peft, bitsandbytes, torch; print(torch.__version__, transformers.__version__, peft.__version__)'",
+   "패키지를 불러오지 못했습니다. 위 출력을 Claude에게 보내 주세요")
+"""),
+    ("code", """# 4. 학습 (GPU 0 한 장). 로그는 runs/<RUN_ID>/train.log
+import time
+ENV = {**os.environ, "CUDA_VISIBLE_DEVICES": "0", "PYTHONUNBUFFERED": "1", "PYTHONPATH": f"{TMP}/code/src",
+       "HF_HOME": f"{TMP}/hf", "HF_HUB_DISABLE_PROGRESS_BARS": "1", "TOKENIZERS_PARALLELISM": "false"}
+CFG = f"{TMP}/code/projects/{PROJECT}/runs/{RUN_ID}.yaml"
+def run_logged(cmd, log):
+    with open(log, "a") as f:
+        p = subprocess.Popen(cmd, env=ENV, stdout=f, stderr=subprocess.STDOUT)
+    shown = 0
+    while p.poll() is None:
+        time.sleep(15)
+        lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+        for l in lines[shown:]:
+            if "it/s]" not in l and "s/it]" not in l:   # 진행 막대는 건너뜀
+                print(l, flush=True)
+        shown = len(lines)
+    for l in log.read_text(encoding="utf-8", errors="replace").splitlines()[shown:]:
+        print(l, flush=True)
+    return p.returncode
+cmd = [sys.executable, "-m", "sqw.train", "--config", CFG, "--run_dir", str(run_dir), "--project_root", f"{TMP}/proj",
+       "--time_budget_min", str(TIME_BUDGET_MIN)]
+if SMOKE_STEPS:
+    cmd += ["--max_steps", str(SMOKE_STEPS), "--longest_first"]
+rc = run_logged(cmd, run_dir / "train.log")
+print("학습 종료 코드", rc, "(0이면 정상)")
+"""),
+    ("code", """# 5. valid 추론 (스모크는 3행만, 어댑터를 붙여 생성이 되는지 확인)
+import json
+st = json.loads((run_dir / "status.json").read_text()) if (run_dir / "status.json").exists() else {}
+if st.get("state") == "trained" and (run_dir / "adapter").is_dir():
+    cmd = [sys.executable, "-m", "sqw.predict", "--config", CFG, "--split", "valid", "--project_root", f"{TMP}/proj",
+           "--adapter", str(run_dir / "adapter"), "--out", str(run_dir / "predictions/valid.jsonl")]
+    if SMOKE_STEPS:
+        cmd += ["--limit", "3"]
+    print("추론 종료 코드", run_logged(cmd, run_dir / "predict.log"))
+else:
+    print("학습이 끝나지 않아 추론을 건너뜀. 상태:", st.get("state"), st.get("error", ""))
+"""),
+    ("code", """# 6. 요약과 results.zip (이 출력과 zip을 Claude에게 전달). 체크포인트는 zip에 넣지 않고 Output에만 남김
+print((run_dir / "status.json").read_text() if (run_dir / "status.json").exists() else "status.json 없음")
+log = run_dir / "logs/train_log.jsonl"
+print("\\n".join(log.read_text().splitlines()[-6:]) if log.exists() else "train_log 없음")
+pred = run_dir / "predictions/valid.jsonl"
+print("예측", sum(1 for _ in open(pred, encoding="utf-8")) if pred.exists() else 0, "행")
+pack = pathlib.Path(TMP, "pack", "runs", RUN_ID)
+shutil.rmtree(pack.parent.parent, ignore_errors=True)
+shutil.copytree(run_dir, pack, ignore=shutil.ignore_patterns("checkpoints"))
+print(shutil.make_archive(f"{WORK}/results", "zip", pack.parent.parent, "runs"))
+if st.get("state") == "failed" or not (run_dir / "status.json").exists():
+    raise RuntimeError("학습이 실패했습니다. 위 4번 셀 로그를 Claude에게 보내 주세요")
+"""),
+]
+
 def build(src_cells=CELLS) -> dict:
     cells = []
     for kind, src in src_cells:
@@ -184,7 +285,8 @@ def build(src_cells=CELLS) -> dict:
 
 
 if __name__ == "__main__":
-    for name, src_cells in (("train.ipynb", CELLS), ("kaggle_baseline.ipynb", KAGGLE_CELLS)):
+    for name, src_cells in (("train.ipynb", CELLS), ("kaggle_baseline.ipynb", KAGGLE_CELLS),
+                            ("kaggle_train.ipynb", KAGGLE_TRAIN_CELLS)):
         out = Path(__file__).with_name(name)
         out.write_text(json.dumps(build(src_cells), ensure_ascii=False, indent=1), encoding="utf-8")
         print("wrote", out)

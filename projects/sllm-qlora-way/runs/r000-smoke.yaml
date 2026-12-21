@@ -1,8 +1,8 @@
-# run 설정 예시. 파일 이름 = run_id. 한 run은 base 대비 한 가지 변수만 바꾼다.
-# G3에서 모델을 고른 뒤 extends에 ../../../configs/models/<모델>.yaml을 더한다.
-extends: ../config/base.yaml
+# G4 스모크: Gemma 4 E4B QLoRA가 Kaggle T4에서 이 프로젝트 길이로 학습되는지. colab/kaggle_train.ipynb, SMOKE_STEPS = 8
+# (--max_steps 8 --longest_first: 가장 긴 학습 행 64개부터 섞지 않고 학습해 최대 메모리를 처음에 잰다)
+extends: [../config/base.yaml, ../../../configs/models/gemma4-e4b.yaml]
 run:
   id: r000-smoke
-  hypothesis: "파이프라인이 T4에서 OOM 없이 돌고 체크포인트 재개가 된다"
-  changes: "없음 (base 그대로), --max_steps 8"
-  expected: "peak_mem < 14GB, sec/step 측정"
+  hypothesis: "Gemma 4 E4B QLoRA가 T4 한 장에서 가장 긴 학습 행(6,758토큰)으로 8 step을 OOM 없이 돌고, 어댑터 저장과 그 어댑터로 valid 추론이 된다"
+  changes: "없음 (base 그대로, 모델 gemma4-e4b), --max_steps 8 --longest_first"
+  expected: "peak_mem < 14GB, sec/step 15~40 [추정: 파일럿 2,048토큰 5.1초/step, 이번 학습 평균 5,415토큰]. 본 학습 252 step이면 1~3시간 [추정]"

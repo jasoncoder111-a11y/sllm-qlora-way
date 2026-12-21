@@ -39,11 +39,18 @@ Colab FAQ는 무료 런타임에서 "여러 계정을 써서 접근·자원 사�
 
 ## Kaggle에서 베이스라인 돌리기 (`colab/kaggle_baseline.ipynb`)
 
-- 학습 없는 `b0-*` 추론만 된다. T4 2장에 run을 하나씩 올려 동시에 돌린다. 학습용은 아직 없다.
+- 학습 없는 `b0-*` 추론만 된다. T4 2장에 run을 하나씩 올려 동시에 돌린다. 학습은 아래 `kaggle_train.ipynb`.
 - 무료 GPU는 주당 약 30시간, 세션 최대 12시간(2026-12-19 검색한 2차 자료 기준. 남은 시간은 Kaggle 계정 화면에서 확인).
 - 데이터: `valid.jsonl`과 `valid_prompt.jsonl`만 비공개 데이터셋으로 올린다. `test.jsonl`은 올리지 않는다.
 - 실행은 Save Version → Save & Run All. 결과는 Output의 `results.zip`. 이어하려면 지난 Output을 Add Input으로 붙인다.
 - 받은 결과는 Drive `runs/<RUN_ID>/`로 옮긴다(정본은 Drive).
+
+## Kaggle에서 학습하기 (`colab/kaggle_train.ipynb`)
+
+- T4 한 장으로 학습하고(4bit 모델은 여러 장에 나누지 않는다), 끝나면 valid 추론까지 한다.
+- 데이터: `train.jsonl`, `valid.jsonl`을 비공개 데이터셋으로 붙인다. 셀 2가 행 수와 sha256 앞 8자리를 보여 준다(PROJECT.md G2 값과 같아야 함).
+- 스모크: `SMOKE_STEPS = 8`이면 가장 긴 행부터 8 step, 어댑터로 valid 3행 추론.
+- 이어하기: 지난 버전의 Output을 Add Input으로 붙이면 `runs/<RUN_ID>/checkpoints/`에서 이어간다. `results.zip`에는 체크포인트를 넣지 않는다.
 
 ## 알려진 문제 (파일럿에서)
 

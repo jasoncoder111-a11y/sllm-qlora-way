@@ -165,15 +165,22 @@ def _gemma4_text_only(model, ple_offload: str = "auto") -> None:
     emb = next((mod for n, mod in model.named_modules() if n.endswith("embed_tokens_per_layer")), None)
     if emb is None:
         return
-    target = next(model.parameters()).device
     emb.to("cpu")
+    # 고정: 뒤에 모델 전체를 .to(cuda) 해도(Trainer·accelerate) 이 표는 CPU에 남게 한다.
+    # 파일럿 Colab 스모크에서 표만 GPU로 돌아가 장치 불일치가 났다(opis-gold-benchmarks common.py).
+    emb._apply = lambda fn, recurse=True: emb
+    state = {"dev": next(model.parameters()).device}
 
     def pre(module, args, kwargs):
+        for v in list(args) + list(kwargs.values()):
+            if torch.is_tensor(v):
+                state["dev"] = v.device  # 결과는 입력이 있던 장치로 돌려준다
+                break
         args = tuple(a.to("cpu") if torch.is_tensor(a) else a for a in args)
         return args, {k: (v.to("cpu") if torch.is_tensor(v) else v) for k, v in kwargs.items()}
 
     emb.register_forward_pre_hook(pre, with_kwargs=True)
-    emb.register_forward_hook(lambda mod, a, out: out.to(target))
+    emb.register_forward_hook(lambda mod, a, out: out.to(state["dev"]))
 
 
 def load_base(cfg: dict):

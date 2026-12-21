@@ -178,8 +178,8 @@ KAGGLE_TRAIN_CELLS = [
 이어하기: 시간이 모자라 멈췄으면 Add Input으로 이 노트북의 지난 Output을 붙이고 다시 Save & Run All 합니다(체크포인트에서 이어감)."""),
     ("code", """# 1. 설정
 PROJECT = "sllm-qlora-way"
-RUN_ID = "r000-smoke"          # projects/<PROJECT>/runs/<RUN_ID>.yaml
-SMOKE_STEPS = 8                # 0이면 본 학습. 스모크는 가장 긴 행부터 8 step
+RUN_ID = "r001-gemma4-e4b"     # projects/<PROJECT>/runs/<RUN_ID>.yaml
+SMOKE_STEPS = 0                # 0이면 본 학습. 스모크는 8(가장 긴 행부터 8 step)
 GIT_REF = "main"
 TIME_BUDGET_MIN = 600          # 학습이 이 시간을 넘으면 저장 후 멈춤(세션 12시간)
 REPO = "https://github.com/jasoncoder111-a11y/sllm-qlora-way"

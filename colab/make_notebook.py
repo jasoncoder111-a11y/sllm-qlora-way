@@ -200,8 +200,12 @@ run_dir = pathlib.Path(WORK, "runs", RUN_ID)
 old = [p.parent for p in pathlib.Path(INPUT).rglob("status.json") if p.parent.name == RUN_ID]
 old.sort(key=lambda d: -len(list((d / "checkpoints").glob("checkpoint-*"))))   # 체크포인트 있는 쪽 먼저(results.zip이 풀려 있어도)
 if old and not run_dir.exists():
+    ck = sorted(x.name for x in (old[0] / "checkpoints").glob("checkpoint-*") if (x / "trainer_state.json").exists())
+    if not ck:   # 처음부터 다시 학습하면 GPU 시간을 통째로 잃으므로 멈춘다
+        raise RuntimeError(f"지난 결과({old[0]})에 체크포인트가 없습니다. results.zip을 데이터셋으로 올린 것이 아니라, "
+                           "이 노트북 지난 버전의 Output을 Add Input > Notebook Output으로 붙여 주세요")
     shutil.copytree(old[0], run_dir)
-    print("지난 결과에서 이어감:", sorted(x.name for x in (run_dir / "checkpoints").glob("checkpoint-*")) if (run_dir / "checkpoints").exists() else "체크포인트 없음")
+    print("지난 결과에서 이어감:", ck)
 run_dir.mkdir(parents=True, exist_ok=True)
 """),
     ("code", """# 3. GPU 확인, 코드 받기, 패키지 설치. 하나라도 실패하면 여기서 멈춘다

@@ -276,3 +276,12 @@
   - 그래서 `r001-gemma4-e4b`는 eval을 126 step(epoch 끝)마다 2번만 한다. 최종 어댑터는 마지막 step이고 eval은 관찰용이라 학습 결과는 바뀌지 않는다.
   - Kaggle 세션 12시간 한도라 10시간(TIME_BUDGET_MIN 600)에서 저장하고 멈춘 뒤, 지난 Output을 붙여 이어간다. 주간 GPU 한도의 절반쯤 쓴다 [추정].
 - 등록: `runs/r001-gemma4-e4b.yaml`(가설·변경·예상 기록), 노트북 설정 RUN_ID `r001-gemma4-e4b`, SMOKE_STEPS 0.
+
+## 29. 53건 사람 최종 확정용 검토표 (2026-12-22)
+- 요청(사용자): 3-AI와 페이블 검수 내역을 한 파일에서 보고 사람이 최종 확정. 엑셀로, 원문과 함께 압축해 Drive에.
+- `eval/make_final_review.py` 추가. 53건 × 40속성 = 2,120행 한 시트(`최종확정`)에 3-AI 판정·사유·근거, 페이블 A·B·C와 조정자, 지금 정답과 출처를 둔다. 사람은 노란 칸(최종_판정 weak / not_weak / 보류 등)만 적는다.
+  - 입력: `opis-test15` 3-AI 통합(2,120행), Drive `trackF_out_train.zip`(124행), `trackF_out_extra.zip`(test 248행 = test 90 + 추가 158).
+  - 지금 정답을 build 스크립트 규칙으로 다시 계산해 저장된 정답 파일 724행(train38 124 + test15 600)과 모두 일치함을 확인했다.
+  - 우선순위: 1 AI 간 충돌 116행(3-AI 다수와 페이블이 다름 52, 페이블 검수자끼리 이견 64), 2 페이블 검수 일치 256, 3 AI 검수 없음 435(규칙 228 + 데이터셋 제외 207), 4 3-AI 합의 1,313.
+- 묶음: Drive `sqw/sllm-qlora-way/data/labels/OPIS_53건_최종확정검토.zip`(엑셀, 53건 문단 텍스트, test15 PDF 15개). 기존 38건 PDF는 로컬에 없어 Drive 원본 폴더 링크만 적었다.
+- 사람이 test 정답을 바꾸면 FROZEN v2가 필요하고, train·valid를 바꾸면 데이터셋과 학습을 다시 한다. 아직 바뀐 정답은 없다.

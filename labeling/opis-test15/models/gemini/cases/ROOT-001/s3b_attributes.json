@@ -1,0 +1,698 @@
+{
+  "case_id": "ROOT-001",
+  "model": "gemini",
+  "attributes": [
+    {
+      "attribute": "PA1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p010-03",
+          "quote": "현장운전원은 TK5 방출운전을 수차례(약 10회) 수행한 경험을 토대로 자신이 해당 운전업무에 숙달된 것으로 판단함에 따라",
+          "section": "3.2.2",
+          "print_page": 6,
+          "pdf_page": 10
+        },
+        {
+          "para_id": "ROOT-001-p010-03",
+          "quote": "절차서를 미소지한 상태로",
+          "section": "3.2.2",
+          "print_page": 6,
+          "pdf_page": 10
+        },
+        {
+          "para_id": "ROOT-001-p010-04",
+          "quote": "계통절차서는 00000000000000000000000000000000에 따라 필수사용 절차에 해당하므로, 현장운전원은 간헐적, 반복적 운전 수행과 관계없이 사용해야 함.",
+          "section": "3.2.2",
+          "print_page": 6,
+          "pdf_page": 10
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C2"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "필수사용 절차에 해당하는 계통절차서를 숙달 판단을 이유로 지참·사용하지 않아 규정 및 절차 중요성 인식과 준수가 미흡했다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "PA2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p010-01",
+          "quote": "현장운전원은 자신이 수행한 과거 재순환운전 중 배출유량과 TK5 수위에 특이사항이 없었던 자신의 운전경험을 토대로, 본 사건에서도 문제가 없을 것으로 자의적으로 판단함에 따라 TK5 수위 및 배출유량을 적절히 확인하지 않고 이석하였음.",
+          "section": "3.2.1",
+          "print_page": 6,
+          "pdf_page": 10
+        },
+        {
+          "para_id": "ROOT-001-p012-01",
+          "quote": "현장운전원은 중요작업 및 운전조작사항을 근무일지에 기록하고 근무교대 시 인수인계에 사용하여야 하나, 현장운전원은 근무중 운전조작 내용을 운전원일지에 기록하지 않았음.",
+          "section": "3.2.2",
+          "print_page": 8,
+          "pdf_page": 12
+        }
+      ],
+      "evidence_level": "inferred",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p018-04",
+          "quote": "HP근무자가 배출펌프 정지, TK5 수위 감소, 배출밸브(V21) 확인 후 주제어실에 즉시 보고한 후, 주제어실 운전원 지시로 현장운전원이 배출밸브(V21)와 격리밸브(V53)를"
+        }
+      ],
+      "cause_ids": ["C2", "C7"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "재순환운전 중 수위·유량 감시 없이 이석하고 공식 근무일지 기록 의무를 이행하지 않아 본인 직무 책임의 실천이 미흡했다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "PA3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p006-02",
+          "quote": "1.11. After Shift 현장운전원은 TK5 수위(3.2m)를 고려하여 방출 완료 시점을 22:56 경으로 예상하고, 1.12. Night Shift 현장운전원에게 방출운전이 진행 중이며 방출운전 완료 후 계통 복구 등을 구두 인계함."
+        },
+        {
+          "para_id": "ROOT-001-p018-04",
+          "quote": "HP근무자가 배출펌프 정지, TK5 수위 감소, 배출밸브(V21) 확인 후 주제어실에 즉시 보고한 후, 주제어실 운전원 지시로 현장운전원이 배출밸브(V21)와 격리밸브(V53)를"
+        }
+      ],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "reviewed_ok",
+      "reason": "전일 교대 인계와 사건 인지 직후 HP·주제어실·현장운전원 간 보고 및 5분 내 공동 격리 조치가 신속하게 협력 수행되었음을 확인했다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "QA1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "보고서가 복잡한 원자력기술의 예기치 못한 사건 유발 가능성에 대한 종사자 인식 수준을 직접 평가한 서술은 확인되지 않았다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "QA2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p008-05",
+          "quote": "1.12. 01:13경 V21의 핸들을 격리방향으로 돌렸을 때 즉시 밸브가 걸려 회전하지 않는 것으로 느꼈고 잠금장치가 설치되는 밸브 핸들의 구멍이 1시 방향에 있어 V21이 격리된 것으로 착각함에 따라, V21 개방상태에서 잠금장치를 설치하였음.",
+          "section": "3.2.1",
+          "print_page": 4,
+          "pdf_page": 8
+        },
+        {
+          "para_id": "ROOT-001-p011-02",
+          "quote": "자기진단, 의문을 갖는 태도, 불확실시 중지, 절차수행단계 표시기법(서클 & 슬래시) 등 인적오류예방기법이 활용되지 않음에 따라",
+          "section": "3.2.2",
+          "print_page": 7,
+          "pdf_page": 11
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C2"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "7바퀴 반 회전이 필요한 V21이 즉시 걸렸음에도 불확실시 작업을 중단하고 측면 스템 위치 등으로 확인하지 않아 오배열로 이어졌다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "QA3",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p011-01",
+          "quote": "또한 그간 배출운전을 담당한 현장운전원들은 V53의 조절개방상태가 000000000 00 절차의 기술내용과 달랐음을 인지하고 의문을 가졌으나, 이에 대한 문제점이 제기되지 않았음.",
+          "section": "3.2.2",
+          "print_page": 7,
+          "pdf_page": 11
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C3"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "현장운전원들이 V53 항시 조절개방 관행이 절차서와 다름을 인지하고 의문을 가졌음에도 의문을 제기·개선 요구하지 않아 이중 방벽 1개가 상실되었다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "QA4",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p009-05",
+          "quote": "현장운전원은 01:13경 본인이 V21을 격리하고 잠금장치를 설치하였으므로, 재순환운전 전 별도의 밸브 배열 점검이 불필요할 것으로 판단함에 따라 V21의 격리상태를 확인하지 않았음.",
+          "section": "3.2.1",
+          "print_page": 5,
+          "pdf_page": 9
+        },
+        {
+          "para_id": "ROOT-001-p010-03",
+          "quote": "현장운전원은 TK5 방출운전을 수차례(약 10회) 수행한 경험을 토대로 자신이 해당 운전업무에 숙달된 것으로 판단함에 따라",
+          "section": "3.2.2",
+          "print_page": 6,
+          "pdf_page": 10
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C2"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "약 10회 수행 경험에 근거한 숙달감과 본인 이전 조작에 대한 과신으로 잠재적 오조작 리스크를 경시하고 사전 확인과 절차서를 생략했다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "CO1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p006-02",
+          "quote": "1.11. After Shift 현장운전원은 TK5 수위(3.2m)를 고려하여 방출 완료 시점을 22:56 경으로 예상하고, 1.12. Night Shift 현장운전원에게 방출운전이 진행 중이며 방출운전 완료 후 계통 복구 등을 구두 인계함."
+        },
+        {
+          "para_id": "ROOT-001-p018-04",
+          "quote": "HP근무자가 배출펌프 정지, TK5 수위 감소, 배출밸브(V21) 확인 후 주제어실에 즉시 보고한 후"
+        }
+      ],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "reviewed_ok",
+      "reason": "교대 시 V21 개방 상태는 구두 인계되어 인지되었고 발견 직후 HP-주제어실 간 즉시 소통이 작동했음을 확인했다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CO2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "리더의 운영·조직 의사결정 근거의 시의적절한 소통 여부를 다룬 조사 내용이 보고서에 포함되지 않았다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CO3",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p012-01",
+          "quote": "현장운전원이 운전원일지에 방출운전 관련 운전조작 내용을 기록하지 않음에 따라 주제어실 운전원일지에도 해당 운전조작 이력이 기록되지 않았음.",
+          "section": "3.2.2",
+          "print_page": 8,
+          "pdf_page": 12
+        }
+      ],
+      "evidence_level": "inferred",
+      "counter_evidence": [],
+      "cause_ids": ["C7"],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "일지 미작성으로 주제어실과 조작이력 공유가 빠졌고 건설-가동 협의체가 주요 현안 위주인 점은 보이나, 투명한 소통 태도 전반을 단정할 직접 근거가 부족하다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CO4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "리더의 원자력안전 최우선 방침 전파·강조 활동을 점검한 내용이 보고서에 서술되어 있지 않다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p011-01",
+          "quote": "V53은 상대적으로 높은 곳에 설치되어 주변 배관을 밟은 채로 조작해야 하고, V53와 액체폐기물계통 현장제어반 사이 거리가 약 22 m 가량 이격되어 배출유량 조절 및 확인을 위해 여러 번 이동해야 하는 불편함 때문에",
+          "section": "3.2.2",
+          "print_page": 7,
+          "pdf_page": 11
+        }
+      ],
+      "evidence_level": "inferred",
+      "counter_evidence": [],
+      "cause_ids": ["C3", "C6"],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "1인 단독 수행과 V53 설치·이격 불편이 언급되었으나 리더의 인력·설비·예산 자원 지원 의사결정 자체는 보고서에서 조사되지 않았다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "LA2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p011-01",
+          "quote": "현장운전원은 일정한 배출유량 유지를 위한 운전편의 목적으로 V53을 항시 조절개방하여 사용하였음.",
+          "section": "3.2.2",
+          "print_page": 7,
+          "pdf_page": 11
+        }
+      ],
+      "evidence_level": "inferred",
+      "counter_evidence": [],
+      "cause_ids": ["C3"],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "운전편의 관행이 장기간 유지된 정황은 있으나 리더의 현장 순시·관찰·코칭 실태를 직접 조사한 내용이 보고서에 없다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "LA3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "보상·징벌 및 인센티브 정책이 원자력안전 정책에 부합하는지 다룬 내용이 보고서에 전혀 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "리더의 전략적 의사결정 시 안전 최우선 고려 여부를 평가한 내용이 보고서에 확인되지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA5",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "후행호기 설계변경이 가동원전에 전파되지 못한 체계 문제는 있으나 리더의 변화관리 평가 책임을 직접 다룬 서술은 부족하다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "LA6",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p026-01",
+          "quote": "1. 시료채취 전 재순환 운전(발전부 현장운전원)"
+        }
+      ],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "reviewed_ok",
+      "reason": "붙임 3 절차상 발전부 현장운전원과 방안부 교대근무자 간 역할 구분은 확인되며, 역할·권한 규정 자체의 결함 지적은 보고서에 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA7",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "장기간 LEM Local 운전 및 V53 관행 미발견 정황이 있으나 리더의 다양한 모니터링 기반 지속 진단 체계 여부를 직접 평가하지 않았다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "LA8",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "리더 개인의 솔선수범 및 본보기 행동을 관찰·평가한 내용이 보고서에 포함되어 있지 않다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "DM1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "조직 차원의 공식 의사결정 프로세스 일관성을 다룬 내용이 보고서에 제시되지 않았다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "DM2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p009-05",
+          "quote": "V53의 경우에 대해서도 방출운전 중 일정유량 유지를 위해 격리한 조작사례가 없고, V21이 격리상태이므로 V53 조절개방 상태가 유지되어도 재순환운전 중 문제가 발생하지 않을 것으로 판단하였음.",
+          "section": "3.2.1",
+          "print_page": 5,
+          "pdf_page": 9
+        },
+        {
+          "para_id": "ROOT-001-p010-01",
+          "quote": "현장운전원은 자신이 수행한 과거 재순환운전 중 배출유량과 TK5 수위에 특이사항이 없었던 자신의 운전경험을 토대로, 본 사건에서도 문제가 없을 것으로 자의적으로 판단함에 따라 TK5 수위 및 배출유량을 적절히 확인하지 않고 이석하였음.",
+          "section": "3.2.1",
+          "print_page": 6,
+          "pdf_page": 10
+        }
+      ],
+      "evidence_level": "inferred",
+      "counter_evidence": [],
+      "cause_ids": ["C2", "C3"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "V21 단일 장벽만 믿고 V53 미격리를 용인했으며 과거 경험에 비추어 문제없을 것으로 자의적으로 판단해 보수적·신중한 의사결정 원칙에 반했다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "DM3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "의사결정 시 개개인의 책임 명확화 여부를 평가한 서술이 보고서에 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WE1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "상호 존엄과 존중에 관한 업무환경 면담이나 평가 내용이 보고서에 전혀 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WE2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "V53 관행에 의문을 가졌으나 문제제기가 없었다는 기록은 있으나, 다른 의견 제안이 위축·억압되었는지 여부는 면담 근거가 없어 판단할 수 없다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "WE3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "직원 상호간 및 조직 전반의 신뢰 형성 수준을 다룬 내용이 보고서에 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WE4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "갈등 해소 프로세스의 공정성·객관성에 관한 내용이 보고서에 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CL1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p016-02",
+          "quote": "월성3,4호기 시운전 중 설계문서 검토 과정에서, LEM 샘플모드 전환용 유량스위치 미설치가 확인되어 건설시운전 설계변경서(Field Change Request)가 발행(‘97.11.)됨. 이에 따라 월성3,4호기의 LEM에는 샘플모드 전환용 유량스위치(FS34-1)가 설치되었으나, 월성2호기 LEM에는 해당 유량스위치가 설치되지 않았음.",
+          "section": "3.4.1",
+          "print_page": 12,
+          "pdf_page": 16
+        },
+        {
+          "para_id": "ROOT-001-p017-01",
+          "quote": "월성3,4호기 시운전 당시에는 건설원전의 설계변경이 가동원전으로 전파되는 체계가 마련되지 않았음. 현재에는 건설원전과 가동원전 간 설계변경 정보를 전파하는 가동-건설원전 설계기술 협의체(’23.09 ~ )가 운영되고 있으나, 건설원전에서 가동원전으로의 설계변경 정보가 주요 현안 위주로 전달되는 미흡사항이 있어 개선이 필요함.",
+          "section": "3.4.1",
+          "print_page": 13,
+          "pdf_page": 17
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C4"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "후행호기 시운전 중 확인된 LEM 유량스위치 누락 운전경험이 가동원전에 체계적으로 수집·전파·조치되지 않아 장기간 동일 결함이 방치되었다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "CL2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p017-04",
+          "quote": "월성1호기에도 월성2호기와 동일한 LEM 설비가 설치되어 운영되고 있으며, 월성2호기 LEM에 구현되지 않은 기능이 동일하게 월성1호기 LEM에도 구현되지 않은 것으로 확인되었음.",
+          "section": "3.4.2",
+          "print_page": 13,
+          "pdf_page": 17
+        }
+      ],
+      "evidence_level": "inferred",
+      "counter_evidence": [],
+      "cause_ids": ["C4"],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "유사 설비(월성1호기 LEM, GEM)의 미구현 상태가 사건 후 발견되었으나 보고서가 정기 자체진단 프로그램 운영 실태를 직접 평가하지는 않았다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "CL3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "외부·내부 벤치마킹 활동 수행 여부에 대한 언급이 보고서에 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CL4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "사후 재발방지대책에 운전원 교육이 포함되었으나 사건 이전 교육훈련 체계의 수준이나 미흡사항을 직접 규명한 근거가 보고서에 없다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "PI1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "V53 관행이 제기되지 않았으나 운영개선프로그램(CAP) 접근성·운영 실태를 직접 조사한 내용이 보고서에 없다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "PI2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p012-02",
+          "quote": "방출운전 중 절차서 미사용, 부적절한 운전관행, 인적오류예방기법 사용 미흡 등에 의해 배출밸브가 적절히 격리되지 못한 것으로 분석한 것이 적절한 것으로 판단하며"
+        }
+      ],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "reviewed_ok",
+      "reason": "사건 후 원전운영자의 원인분석·방사선영향·LEM 평가 및 재발방지대책 수립이 KINS 검토 결과 적절한 것으로 확인되었다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "PI3",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p016-03",
+          "quote": "당시 설계사인 AECL에서는 LEM 설계문서와 다르게 LEM 샘플모드 전환용 유량스위치가 미설치되었음을 확인한 후, 해당 유량스위치가 설계문서의 내용대로 월성2,3,4호기에 모두 설치되어야 하는 것으로 검토하였음.",
+          "section": "3.4.1",
+          "print_page": 12,
+          "pdf_page": 16
+        },
+        {
+          "para_id": "ROOT-001-p016-02",
+          "quote": "이에 따라 월성3,4호기의 LEM에는 샘플모드 전환용 유량스위치(FS34-1)가 설치되었으나, 월성2호기 LEM에는 해당 유량스위치가 설치되지 않았음.",
+          "section": "3.4.1",
+          "print_page": 12,
+          "pdf_page": 16
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C4"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "설계사가 월성2,3,4호기 공통 설치가 필요함을 이미 검토해 인지된 문제였음에도 월성2호기에 시의적절하고 효과적인 설비 조치가 이행되지 않았다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "PI4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "운영개선프로그램 수집 정보에 대한 주기적 경향 분석 실태를 다룬 서술이 보고서에 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "RC1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "운전원이 절차 괴리를 인지하고도 문제를 제기하지 않았다는 점은 보이나 안전중시 업무환경 권리·의무 보장 정책 실태는 보고서에 없다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "RC2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "독립적인 안전건의 프로세스 운영 및 접근성에 대한 조사 내용이 보고서에 포함되어 있지 않다.",
+      "confidence": "low"
+    },
+    {
+      "attribute": "WP1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p011-01",
+          "quote": "V53은 상대적으로 높은 곳에 설치되어 주변 배관을 밟은 채로 조작해야 하고, V53와 액체폐기물계통 현장제어반 사이 거리가 약 22 m 가량 이격되어 배출유량 조절 및 확인을 위해 여러 번 이동해야 하는 불편함 때문에, 현장운전원은 방출완료 후 V53을 격리하지 않고 항시 조절개방한 상태를 유지하였음.",
+          "section": "3.2.2",
+          "print_page": 7,
+          "pdf_page": 11
+        },
+        {
+          "para_id": "ROOT-001-p012-01",
+          "quote": "(방출운전 1인 단독 수행) 운전편의 관행으로 항시 V53이 조절개방된 상태(2개 방벽 중 1개 상실)에서, 현장운전원이 방출운전 단독 수행과정에서의 V21 격리오류로 인해 사건이 발생되었음.",
+          "section": "3.2.2",
+          "print_page": 8,
+          "pdf_page": 12
+        }
+      ],
+      "evidence_level": "inferred",
+      "counter_evidence": [],
+      "cause_ids": ["C3", "C6"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "22m 이격과 고소 설치로 1인이 유량 조절하기 어려운 작업조건을 방치하고 이중 방벽 중 1개가 상실된 상태에서 1인 단독 수행을 허용해 작업계획·관리 프로세스가 미흡했다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "WP2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p016-02",
+          "quote": "LEM 샘플모드 전환용 유량스위치는 액체폐기물계통(79210)에 속하였으나 이의 설계문서에는 이의 설치에 대한 내용이 기술되지 않고 LEM 계통(67882)의 설계문서에만 언급되어 있었으나 이에 대한 검토가 미흡하여 해당 유량스위치가 설치되지 못하였음.",
+          "section": "3.4.1",
+          "print_page": 12,
+          "pdf_page": 16
+        },
+        {
+          "para_id": "ROOT-001-p017-03",
+          "quote": "상기에서 확인된 LEM 샘플모드 전환용 유량스위치(FS34-1) 미설치로 인해 ‘샘플 저유량에 의한 경보 발생 및 배출유량 차단(PV-54 격리)’ 기능이 구현되지 않은 것으로 평가되었음.",
+          "section": "3.4.2",
+          "print_page": 13,
+          "pdf_page": 17
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C4"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "계통 간 설계검토 및 시운전 기능확인 누락으로 방사능 감시·자동격리 안전설비 기능이 미구현되어 심층방어 및 설계유지 관리가 미흡했다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "WP3",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p010-05",
+          "quote": "현장운전원은 방출운전 관련 업무 시 000000000000000000000000000 절차서대신 액체폐기물계통 현장제어반의 미믹 등 계통정보를 활용하였으나, 해당 현장제어반의 방출운전 관련 현장부착물에는 배출밸브로서 V21에 대한 조작정보만 기술되었고 000000000000와 달리 V53 밸브에 대해서는 기술되지 않음.",
+          "section": "3.2.2",
+          "print_page": 6,
+          "pdf_page": 10
+        },
+        {
+          "para_id": "ROOT-001-p012-01",
+          "quote": "현장운전원은 중요작업 및 운전조작사항을 근무일지에 기록하고 근무교대 시 인수인계에 사용하여야 하나, 현장운전원은 근무중 운전조작 내용을 운전원일지에 기록하지 않았음. 근무교대 인수인계는 현장사무실에 비치된 보조일지와 액체폐기물 현황판에 단순하게 기록된 내용을 토대로 수행되었음.",
+          "section": "3.2.2",
+          "print_page": 8,
+          "pdf_page": 12
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C5", "C7"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "현장부착물에 V53 조작정보가 누락된 채 방치되었고 중요 운전조작을 공식 근무일지에 기록하지 않아 문서 정확성·완전성 및 최신성 관리가 미흡했다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "WP4",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p007-04",
+          "quote": "또한 000000000000000000000000000 절차서에 따라 V21과 같이 격리되어야 할 복수기냉각수 방출도관 격리밸브(V53)도 격리되지 않았다.",
+          "section": "3.1",
+          "print_page": 3,
+          "pdf_page": 7
+        },
+        {
+          "para_id": "ROOT-001-p007-06",
+          "quote": "이후 현장운전원은 액체방사성물질 추가 방출을 위한 TK5 재순환운전 전 점검에서 V21과 V53의 격리상태를 0000000000000000000000000000 절차서에 따라 확인했어야 했으나 해당 점검이 수행되지 않았다.",
+          "section": "3.5",
+          "print_page": 3,
+          "pdf_page": 7
+        },
+        {
+          "para_id": "ROOT-001-p007-07",
+          "quote": "배출펌프 P5 기동 후 000000000000000000000000000 절차서에 따른 방출유량 형성 여부와 TK5 수위 변화 감시가 이행되지 않음으로 인해",
+          "section": "3.5",
+          "print_page": 3,
+          "pdf_page": 7
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": ["C1", "C2", "C3"],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "방출 후 V53 격리, 재순환운전 전 밸브배열 확인, 재순환 중 유량·수위 감시 등 절차서 핵심 단계가 연속적으로 준수되지 않았다.",
+      "confidence": "high"
+    }
+  ]
+}

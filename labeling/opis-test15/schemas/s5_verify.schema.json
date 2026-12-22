@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S5 Verification & Blind Audit Schema",
+  "type": "object",
+  "required": ["case_id", "model", "s5a_deterministic", "s5b_blind_audit"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}$" },
+    "model": { "type": "string", "enum": ["gemini", "claude", "chatgpt"] },
+    "s5a_deterministic": {
+      "type": "object",
+      "required": ["passed", "quote_failures", "header_overwrites", "id_failures", "rule_failures", "flags"],
+      "additionalProperties": false,
+      "properties": {
+        "passed": { "type": "boolean" },
+        "quote_failures": { "type": "array", "items": { "type": "string" } },
+        "header_overwrites": { "type": "integer", "minimum": 0 },
+        "id_failures": { "type": "array", "items": { "type": "string" } },
+        "rule_failures": { "type": "array", "items": { "type": "string" } },
+        "flags": {
+          "type": "object",
+          "required": ["weak_count", "overselect_low", "overselect_high", "quote_reuse_gt3", "corrective_bias", "principle_mismatch"],
+          "additionalProperties": false,
+          "properties": {
+            "weak_count": { "type": "integer", "minimum": 0 },
+            "overselect_low": { "type": "boolean" },
+            "overselect_high": { "type": "boolean" },
+            "quote_reuse_gt3": { "type": "array", "items": { "type": "string" } },
+            "corrective_bias": { "type": "boolean" },
+            "principle_mismatch": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "s5b_blind_audit": {
+      "type": "object",
+      "required": ["auditor_mode", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "auditor_mode": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "attribute",
+              "original_decision",
+              "support_level",
+              "overreach",
+              "outcome_as_cause",
+              "suggested_decision",
+              "route",
+              "audit_note"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "attribute": { "type": "string" },
+              "original_decision": { "type": "string", "enum": ["weak", "not_weak", "insufficient"] },
+              "support_level": { "type": "string", "enum": ["supports", "partial", "unsupported", "contradicted"] },
+              "overreach": { "type": "boolean" },
+              "outcome_as_cause": { "type": "boolean" },
+              "suggested_decision": { "type": "string", "enum": ["weak", "not_weak", "insufficient"] },
+              "route": { "type": "string", "enum": ["pass", "s6_queue", "retry_s3b"] },
+              "audit_note": { "type": "string", "minLength": 5 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

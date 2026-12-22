@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S4b Report Education Sections (4-6)",
+  "type": "object",
+  "required": ["case_id", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}$" },
+    "sections": {
+      "type": "object",
+      "required": ["s4_discussion", "s5_actions", "s6_tech_notes"],
+      "additionalProperties": false,
+      "properties": {
+        "s4_discussion": {
+          "type": "object",
+          "required": ["field_questions", "team_scenarios"],
+          "additionalProperties": false,
+          "properties": {
+            "field_questions": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["q_no", "question", "guidance", "target_refs"],
+                "additionalProperties": false,
+                "properties": {
+                  "q_no": { "type": "integer", "minimum": 1, "maximum": 3 },
+                  "question": { "type": "string", "minLength": 20 },
+                  "guidance": { "type": "string", "minLength": 20 },
+                  "target_refs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+                }
+              }
+            },
+            "team_scenarios": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["s_no", "title", "is_virtual_scenario", "scenario_text", "discussion_prompts", "target_refs"],
+                "additionalProperties": false,
+                "properties": {
+                  "s_no": { "type": "integer", "minimum": 1, "maximum": 2 },
+                  "title": { "type": "string", "minLength": 5 },
+                  "is_virtual_scenario": { "type": "boolean" },
+                  "scenario_text": { "type": "string", "minLength": 80 },
+                  "discussion_prompts": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 10 } },
+                  "target_refs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "s5_actions": {
+          "type": "object",
+          "required": ["individual", "team_dept"],
+          "additionalProperties": false,
+          "properties": {
+            "individual": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["who", "cadence_or_deadline", "what", "verification", "target_refs"],
+                "additionalProperties": false,
+                "properties": {
+                  "who": { "type": "string", "minLength": 2 },
+                  "cadence_or_deadline": { "type": "string", "minLength": 2 },
+                  "what": { "type": "string", "minLength": 20 },
+                  "verification": { "type": "string", "minLength": 5 },
+                  "target_refs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+                }
+              }
+            },
+            "team_dept": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["who", "cadence_or_deadline", "what", "verification", "target_refs"],
+                "additionalProperties": false,
+                "properties": {
+                  "who": { "type": "string", "minLength": 2 },
+                  "cadence_or_deadline": { "type": "string", "minLength": 2 },
+                  "what": { "type": "string", "minLength": 20 },
+                  "verification": { "type": "string", "minLength": 5 },
+                  "target_refs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "s6_tech_notes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["tech_note_id", "text", "refs"],
+            "additionalProperties": false,
+            "properties": {
+              "tech_note_id": { "type": "string" },
+              "text": { "type": "string", "minLength": 10 },
+              "refs": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

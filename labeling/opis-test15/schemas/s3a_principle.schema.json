@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S3a Principle Triage Schema",
+  "type": "object",
+  "required": ["case_id", "principles"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}$" },
+    "principles": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["principle", "verdict", "cause_ids", "fact_ids", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "principle": {
+            "type": "string",
+            "enum": ["PA", "QA", "CO", "LA", "DM", "WE", "CL", "PI", "RC", "WP"]
+          },
+          "verdict": {
+            "type": "string",
+            "enum": ["weak", "not_weak", "insufficient"]
+          },
+          "cause_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^C[0-9]+$" }
+          },
+          "fact_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+          },
+          "reason": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}

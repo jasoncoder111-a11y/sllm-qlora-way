@@ -1,0 +1,75 @@
+{
+  "case_id": "ROOT-001",
+  "principles": [
+    {
+      "principle": "PA",
+      "verdict": "weak",
+      "cause_ids": ["C2", "C7"],
+      "fact_ids": ["F-ROOT-001-027", "F-ROOT-001-029", "F-ROOT-001-030", "F-ROOT-001-036"],
+      "reason": "필수사용 절차서 미소지 및 재순환운전 감시 없이 이석하고 공식 운전원일지 기록 의무를 이행하지 않아 개인 책무성이 미흡했다."
+    },
+    {
+      "principle": "QA",
+      "verdict": "weak",
+      "cause_ids": ["C2", "C3"],
+      "fact_ids": ["F-ROOT-001-021", "F-ROOT-001-025", "F-ROOT-001-027", "F-ROOT-001-032", "F-ROOT-001-034"],
+      "reason": "밸브 걸림·위치 이상 시 불확실성 중단·측면 확인을 하지 않았고, V53 관행에 의문을 갖고도 문제를 제기하지 않았으며 과거 경험에 안주했다."
+    },
+    {
+      "principle": "CO",
+      "verdict": "insufficient",
+      "cause_ids": ["C7"],
+      "fact_ids": ["F-ROOT-001-011", "F-ROOT-001-016", "F-ROOT-001-036", "F-ROOT-001-045", "F-ROOT-001-050"],
+      "reason": "교대 구두 인계 및 사건 발견 후 HP-주제어실 보고는 작동했으나, 일지 누락과 조직 간 현안 위주 전파 등 소통 전반을 단정하기에는 추가 확인이 필요하다."
+    },
+    {
+      "principle": "LA",
+      "verdict": "insufficient",
+      "cause_ids": ["C3", "C4", "C6"],
+      "fact_ids": ["F-ROOT-001-032", "F-ROOT-001-033", "F-ROOT-001-035", "F-ROOT-001-045"],
+      "reason": "장기 운전편의 관행과 1인 단독 수행·설계변경 미반영 정황이 있으나 보고서가 리더의 현장 순시·자원 배분·솔선수범을 직접 평가하지 않았다."
+    },
+    {
+      "principle": "DM",
+      "verdict": "weak",
+      "cause_ids": ["C2", "C3"],
+      "fact_ids": ["F-ROOT-001-025", "F-ROOT-001-026", "F-ROOT-001-027"],
+      "reason": "본인이 조작했으니 괜찮을 것, V53이 열려 있어도 문제없을 것, 과거에 문제없었으니 괜찮을 것이라는 비보수적·자의적 판단으로 검증을 생략했다."
+    },
+    {
+      "principle": "WE",
+      "verdict": "insufficient",
+      "cause_ids": [],
+      "fact_ids": ["F-ROOT-001-032"],
+      "reason": "운전원들이 의문을 가졌으나 문제제기가 없었다는 사실만 명시될 뿐 상호 존중·신뢰·의견 존중 분위기를 다룬 면담 내용이 보고서에 없다."
+    },
+    {
+      "principle": "CL",
+      "verdict": "weak",
+      "cause_ids": ["C4"],
+      "fact_ids": ["F-ROOT-001-043", "F-ROOT-001-044", "F-ROOT-001-045"],
+      "reason": "후행호기(월성3,4호기) 시운전 중 확인된 동일 설비 설계변경(FS34-1) 운전경험이 가동원전(월성2호기)에 전파·조치되지 않았다."
+    },
+    {
+      "principle": "PI",
+      "verdict": "weak",
+      "cause_ids": ["C4"],
+      "fact_ids": ["F-ROOT-001-043", "F-ROOT-001-044", "F-ROOT-001-047"],
+      "reason": "설계사가 월성2,3,4호기 모두에 유량스위치 설치가 필요함을 검토했음에도 월성2호기(및 1호기) 문제가 장기간 시정·해결되지 않았다."
+    },
+    {
+      "principle": "RC",
+      "verdict": "insufficient",
+      "cause_ids": ["C3"],
+      "fact_ids": ["F-ROOT-001-032"],
+      "reason": "절차와의 괴리를 인지하고도 문제점이 제기되지 않은 사실은 확인되나 안전건의 정책·독립 프로세스 운영 여부는 보고서에 다뤄지지 않았다."
+    },
+    {
+      "principle": "WP",
+      "verdict": "weak",
+      "cause_ids": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"],
+      "fact_ids": ["F-ROOT-001-018", "F-ROOT-001-019", "F-ROOT-001-031", "F-ROOT-001-033", "F-ROOT-001-035", "F-ROOT-001-036", "F-ROOT-001-041", "F-ROOT-001-042"],
+      "reason": "절차서 미준수, 불완전한 현장부착물·일지 누락, 22m 이격·1인 수행 작업관리 미흡, 설계문서·시운전 검증 누락이 복합적으로 확인된다."
+    }
+  ]
+}

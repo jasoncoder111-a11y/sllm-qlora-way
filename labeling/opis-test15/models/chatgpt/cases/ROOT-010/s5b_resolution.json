@@ -1,0 +1,30 @@
+{
+  "case_id": "ROOT-010",
+  "model": "chatgpt",
+  "review_date": "2026-12-05",
+  "reviewer_role": "author_response_not_independent_adjudication",
+  "approved": false,
+  "can_ship": false,
+  "audit_sha256": "fc5539c015051589dbde1c3933a5ca73203d98035e12c14fda5e1134e11b02e7",
+  "revised_s3b_sha256": "262eed2772682c0b9b1bb8f70c4f0b49ec7ff58a6ef97fbebaa5ee066555beb0",
+  "source_verification": {
+    "sha256": "ea3b42066aaf35d3e9d9fc8ebb61aad118afb20954f2dab8d3901e045237cabc",
+    "pdf_pages": 54,
+    "paragraphs_sha256": "23458515dd06a456a9f3e3d51421574ba6c04a1a007d763eb84b7a20f42e5fee"
+  },
+  "items": [
+    {
+      "attribute": "QA3",
+      "original_decision": "weak",
+      "decision": "insufficient",
+      "disposition": "accepted_and_applied",
+      "reason": "오표시 상태지시등에 의존하고 전류·출구압력으로 재확인하지 않은 판단은 확인된다. 그러나 QA3는 사안이 정확하지 않다고 판단했을 때 의문·반대의견을 제시하는 행동에 관한 속성이다. 인용에는 그러한 문제 인식 후 질문·이견 제시를 하지 않은 경로가 직접 드러나지 않아 근거 부족으로 조정한다. 상황평가·절차 대응 결함은 유지한다.",
+      "original_reason": "상태지시등의 운전 표시를 근거로 펌프 운전을 판단하고 전류·출구압력으로 재확인하지 않아 다른 계열의 급수 불능 상태에서 사용 가능한 펌프를 정지했다. 수위 저하를 수축으로 해석한 대응 지연도 보고되었다. 잘못된 계기 표시는 반대 맥락으로 함께 고려한다.",
+      "para_ids": [
+        "ROOT-010-p018-02",
+        "ROOT-010-p019-01",
+        "ROOT-010-p016-01"
+      ]
+    }
+  ]
+}

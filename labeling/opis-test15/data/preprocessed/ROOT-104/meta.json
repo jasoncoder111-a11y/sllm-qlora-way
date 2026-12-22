@@ -1,0 +1,26 @@
+{
+  "queue_id": "ROOT-104",
+  "event_id": "111213U1",
+  "event_year": 2011,
+  "event_date": "2011-12-13",
+  "report_number": "2011-11",
+  "split": "holdout",
+  "local_pdf": "ROOT-104_111213U1.pdf",
+  "actual_sha256": "9e53f7dff0967eb4d6b8e270bf5fc36b5d00ff5cab8597ee80e7103742c68205",
+  "expected_sha256": "9e53f7dff0967eb4d6b8e270bf5fc36b5d00ff5cab8597ee80e7103742c68205",
+  "sha256_match": true,
+  "actual_size_bytes": 690384,
+  "actual_pdf_pages": 11,
+  "expected_pdf_pages": 11,
+  "pages_match": true,
+  "dominant_print_offset": 2,
+  "ocr_pages": [
+    10
+  ],
+  "ocr_page_count": 1,
+  "hangul_ratio": 0.7413,
+  "paragraph_count": 34,
+  "chunk_count": 1,
+  "total_token_estimate": 4001,
+  "ocr_quality_ok": true
+}

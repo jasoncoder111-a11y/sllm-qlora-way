@@ -1,0 +1,29 @@
+{
+  "queue_id": "ROOT-114",
+  "event_id": "240807W3",
+  "event_year": 2024,
+  "event_date": "2024-08-07",
+  "report_number": "2024-10",
+  "split": "holdout",
+  "local_pdf": "ROOT-114_240807W3.pdf",
+  "actual_sha256": "799674ba32e99513c22704f9a4e8d41fc3421d9ea32330a09143d3db5bc61c2e",
+  "expected_sha256": "799674ba32e99513c22704f9a4e8d41fc3421d9ea32330a09143d3db5bc61c2e",
+  "sha256_match": true,
+  "actual_size_bytes": 1157014,
+  "actual_pdf_pages": 31,
+  "expected_pdf_pages": 31,
+  "pages_match": true,
+  "dominant_print_offset": 4,
+  "ocr_pages": [
+    25,
+    26,
+    27,
+    28
+  ],
+  "ocr_page_count": 4,
+  "hangul_ratio": 0.7575,
+  "paragraph_count": 136,
+  "chunk_count": 3,
+  "total_token_estimate": 11585,
+  "ocr_quality_ok": true
+}

@@ -1,0 +1,39 @@
+{
+  "approved": false,
+  "can_ship": false,
+  "source_cases_verified": 38,
+  "s1_quotes_verified": 4594,
+  "chatgpt_audits": 38,
+  "accepted_recommendations": 6,
+  "unresolved_chatgpt_audit_items": 0,
+  "consensus_rows": 1520,
+  "pending_multi_ai": 0,
+  "status_counts": {
+    "CONFIRMED_WEAK": 166,
+    "EXPERT_REVIEW": 96,
+    "CONFIRMED_NOT_WEAK": 796,
+    "MASKED_INSUFFICIENT": 462
+  },
+  "grade_counts": {
+    "B": 962,
+    "X": 547,
+    "C": 11
+  },
+  "expert_queue_items": 559,
+  "qlora_counts": {
+    "T-A": 935,
+    "T-P": 379,
+    "T-C": 36,
+    "T-F": 145
+  },
+  "excel_csv_matches_matrix": true,
+  "original_audit_snapshots_unchanged": true,
+  "unit_tests_passed": 18,
+  "ternary_vote_combinations_tested": 27,
+  "spreadsheet_formula_engine_rows_checked": 1520,
+  "spreadsheet_input_change_checks_passed": true,
+  "spreadsheet_formula_errors": 0,
+  "spreadsheet_sheets_visually_reviewed": 5,
+  "expert_approved": false,
+  "export_sha256": "c8a7a112fd81fa1a5f86810cb4636121bfcb2083181fef45cb22f1bef3ee5992"
+}

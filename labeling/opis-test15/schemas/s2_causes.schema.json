@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S2 Causes Schema",
+  "type": "object",
+  "required": ["case_id", "case_meta", "timeline", "barriers", "causes", "not_determined", "tech_notes"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}$" },
+    "case_meta": {
+      "type": "object",
+      "required": ["title", "occurred_at", "plant_unit", "category", "operating_state", "summary", "meta_fact_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "occurred_at": { "type": "string", "minLength": 1 },
+        "plant_unit": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "operating_state": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "meta_fact_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["seq", "time_text", "description", "fact_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "seq": { "type": "integer", "minimum": 1 },
+          "time_text": { "type": "string" },
+          "description": { "type": "string", "minLength": 1 },
+          "fact_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+          }
+        }
+      }
+    },
+    "barriers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "barrier_type", "status", "description", "fact_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^B[0-9]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "barrier_type": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["failed", "absent", "worked"] },
+          "description": { "type": "string", "minLength": 1 },
+          "fact_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+          }
+        }
+      }
+    },
+    "causes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "origin", "statement", "report_wording_fact_id", "why_chain", "fact_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^C[0-9]+$" },
+          "type": { "type": "string", "enum": ["direct", "root", "contributing"] },
+          "origin": { "type": "string", "enum": ["report_stated", "analyst_inferred"] },
+          "statement": { "type": "string", "minLength": 1 },
+          "report_wording_fact_id": { "type": ["string", "null"] },
+          "why_chain": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["step", "why", "fact_ids"],
+              "additionalProperties": false,
+              "properties": {
+                "step": { "type": "integer", "minimum": 1 },
+                "why": { "type": "string", "minLength": 1 },
+                "fact_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+                }
+              }
+            }
+          },
+          "fact_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+          }
+        }
+      }
+    },
+    "not_determined": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["issue", "reason", "fact_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "issue": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "fact_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+          }
+        }
+      }
+    },
+    "tech_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "description", "fact_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^T[0-9]+$" },
+          "category": { "type": "string", "enum": ["design", "fabrication", "installation", "maintenance", "operation", "other"] },
+          "description": { "type": "string", "minLength": 1 },
+          "fact_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^F-ROOT-[0-9]{3}-[0-9]{3}$" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "case_id": "ROOT-001",
+  "principles": [
+    {
+      "principle": "PA",
+      "verdict": "insufficient",
+      "cause_ids": [],
+      "fact_ids": [
+        "F-ROOT-001-052",
+        "F-ROOT-001-053"
+      ],
+      "reason": "규정 인식 결함을 따로 보여 주는 인용은 없고, 절차 미사용은 WP4·QA4에서 다뤘다."
+    },
+    {
+      "principle": "QA",
+      "verdict": "weak",
+      "cause_ids": [
+        "C1",
+        "C9",
+        "C4",
+        "C3",
+        "C2"
+      ],
+      "fact_ids": [
+        "F-ROOT-001-061",
+        "F-ROOT-001-039",
+        "F-ROOT-001-057",
+        "F-ROOT-001-052",
+        "F-ROOT-001-050"
+      ],
+      "reason": "불확실 시 미중지(QA2), 의문 미제기(QA3), 숙달 과신(QA4)."
+    },
+    {
+      "principle": "CO",
+      "verdict": "weak",
+      "cause_ids": [
+        "C8"
+      ],
+      "fact_ids": [
+        "F-ROOT-001-031",
+        "F-ROOT-001-064"
+      ],
+      "reason": "구두 인계와 단순 기록 인수인계로 계통 상태 정보가 전달되지 않았다(CO1)."
+    },
+    {
+      "principle": "LA",
+      "verdict": "insufficient",
+      "cause_ids": [],
+      "fact_ids": [
+        "F-ROOT-001-086"
+      ],
+      "reason": "관리감독자의 관행 인지 여부는 확인되지 않았고 리더 차원 결함 인용은 없다."
+    },
+    {
+      "principle": "DM",
+      "verdict": "weak",
+      "cause_ids": [
+        "C2",
+        "C4"
+      ],
+      "fact_ids": [
+        "F-ROOT-001-047",
+        "F-ROOT-001-048"
+      ],
+      "reason": "방벽 상실을 받아들이고 확인을 생략한 비보수적 판단(DM2)."
+    },
+    {
+      "principle": "WE",
+      "verdict": "insufficient",
+      "cause_ids": [],
+      "fact_ids": [],
+      "reason": "업무환경 분위기를 보고서가 다루지 않는다(R4)."
+    },
+    {
+      "principle": "CL",
+      "verdict": "weak",
+      "cause_ids": [
+        "C5"
+      ],
+      "fact_ids": [
+        "F-ROOT-001-083",
+        "F-ROOT-001-086"
+      ],
+      "reason": "동일노형 설계변경 경험이 월성2호기에 반영되지 않았다(CL1)."
+    },
+    {
+      "principle": "PI",
+      "verdict": "not_weak",
+      "cause_ids": [],
+      "fact_ids": [],
+      "reason": "CAP·문제해결 프로세스의 사건 이전 결함은 서술되지 않는다."
+    },
+    {
+      "principle": "RC",
+      "verdict": "insufficient",
+      "cause_ids": [],
+      "fact_ids": [],
+      "reason": "우려 제기 정책·프로세스를 보고서가 다루지 않는다(R4)."
+    },
+    {
+      "principle": "WP",
+      "verdict": "weak",
+      "cause_ids": [
+        "C7",
+        "C4",
+        "C5",
+        "C6",
+        "C3",
+        "C1",
+        "C2"
+      ],
+      "fact_ids": [
+        "F-ROOT-001-062",
+        "F-ROOT-001-059",
+        "F-ROOT-001-080",
+        "F-ROOT-001-084",
+        "F-ROOT-001-054",
+        "F-ROOT-001-055",
+        "F-ROOT-001-053",
+        "F-ROOT-001-056",
+        "F-ROOT-001-036"
+      ],
+      "reason": "1인 수행(WP1), 유량스위치 미설치(WP2), 현장부착물 누락(WP3), 절차 미준수(WP4)."
+    }
+  ]
+}

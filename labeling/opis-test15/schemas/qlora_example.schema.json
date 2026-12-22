@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QLoRA Gold Example Schema",
+  "type": "object",
+  "required": [
+    "example_id",
+    "task",
+    "case_id",
+    "split",
+    "grade",
+    "loss_weight",
+    "token_estimate",
+    "messages",
+    "target_json"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "example_id": { "type": "string", "minLength": 1 },
+    "task": { "type": "string", "enum": ["T-A", "T-P", "T-C", "T-F"] },
+    "case_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}$" },
+    "split": { "type": "string", "enum": ["test", "fold_0", "fold_1", "fold_2", "fold_3"] },
+    "attribute": { "type": ["string", "null"] },
+    "principle": { "type": ["string", "null"] },
+    "grade": { "type": "string", "enum": ["A", "B", "C"] },
+    "loss_weight": { "type": "number", "minimum": 0.1, "maximum": 1.0 },
+    "is_hard_negative": { "type": "boolean" },
+    "is_rare_attribute": { "type": "boolean" },
+    "qlora_sft_v1_eligible": { "type": "boolean" },
+    "token_estimate": { "type": "integer", "minimum": 1, "maximum": 3072 },
+    "quote_within_600_chars": { "type": ["boolean", "null"] },
+    "messages": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["role", "content"],
+        "additionalProperties": false,
+        "properties": {
+          "role": { "type": "string", "enum": ["system", "user", "assistant"] },
+          "content": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "target_json": { "type": "object" }
+  }
+}

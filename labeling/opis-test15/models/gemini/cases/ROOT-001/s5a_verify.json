@@ -1,0 +1,19 @@
+{
+  "case_id": "ROOT-001",
+  "model": "gemini",
+  "s5a_deterministic": {
+    "passed": true,
+    "quote_failures": [],
+    "header_overwrites": 0,
+    "id_failures": [],
+    "rule_failures": [],
+    "flags": {
+      "weak_count": 12,
+      "overselect_low": false,
+      "overselect_high": false,
+      "quote_reuse_gt3": [],
+      "corrective_bias": false,
+      "principle_mismatch": []
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "queue_id": "ROOT-112",
+  "event_id": "190906SW2",
+  "event_year": 2019,
+  "event_date": "2019-09-06",
+  "report_number": "2019-09",
+  "split": "holdout",
+  "local_pdf": "ROOT-112_190906SW2.pdf",
+  "actual_sha256": "d86c6eb6d22e601b15c231a1a6987e85e43150e5f12569935dba6f6e22843a06",
+  "expected_sha256": "d86c6eb6d22e601b15c231a1a6987e85e43150e5f12569935dba6f6e22843a06",
+  "sha256_match": true,
+  "actual_size_bytes": 1499177,
+  "actual_pdf_pages": 49,
+  "expected_pdf_pages": 49,
+  "pages_match": true,
+  "dominant_print_offset": 3,
+  "ocr_pages": [
+    26,
+    27,
+    30,
+    32,
+    41,
+    42,
+    45,
+    46
+  ],
+  "ocr_page_count": 8,
+  "hangul_ratio": 0.666,
+  "paragraph_count": 210,
+  "chunk_count": 4,
+  "total_token_estimate": 16879,
+  "ocr_quality_ok": true
+}

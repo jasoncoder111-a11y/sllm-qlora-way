@@ -1,0 +1,197 @@
+{
+  "case_id": "ROOT-001",
+  "model": "claude",
+  "auditor_mode": "blind_independent_subagent(claude-opus-5-5, reason_hidden)",
+  "items": [
+    {
+      "attribute": "PA1",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "근거 인용 없이 insufficient로 판정되었고, 입력에 제시된 인용·반대근거가 없어 판정 변경 근거가 없음을 확인함."
+    },
+    {
+      "attribute": "QA2",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p011-02 인용이 V21 격리상태가 불확실한 상태에서 불확실시 중지 등 인적오류예방기법이 활용되지 않았음을, p008-05가 밸브가 즉시 걸린 이상 반응에도 작업을 계속했음을 직접 보여 줌."
+    },
+    {
+      "attribute": "QA3",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p011-01 인용이 현장운전원들이 V53 조절개방 상태가 절차와 다름을 인지하고 의문을 가졌으나 문제를 제기하지 않았음을 직접 서술함."
+    },
+    {
+      "attribute": "QA4",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p010-03(약 10회 경험으로 숙달됐다고 판단해 절차서 미소지), p010-01(과거 경험에 근거해 문제없다고 자의적 판단 후 확인 없이 이석) 인용이 자만을 직접 보여 줌."
+    },
+    {
+      "attribute": "CO1",
+      "original_decision": "weak",
+      "support_level": "partial",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "s6_queue",
+      "audit_note": "inferred 요건상 두 문단을 확인했으나 p007-03은 방출운전 진행 및 계통복귀를 구두 인계했다는 사실만 서술해 소통 결함을 보여 주지 않고, p012-01만 단순 기록 기반 인수인계를 보여 줌. p012-01 문단의 운전원일지 미작성은 WP3(문서화) 결함을 더 직접 보여 줌."
+    },
+    {
+      "attribute": "LA2",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "근거 인용 없이 insufficient로 판정되었고, 입력에 제시된 인용·반대근거가 없어 판정 변경 근거가 없음을 확인함."
+    },
+    {
+      "attribute": "LA5",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "근거 인용 없이 insufficient로 판정되었고, 입력에 제시된 인용·반대근거가 없어 판정 변경 근거가 없음을 확인함."
+    },
+    {
+      "attribute": "DM2",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p009-05 인용이 잠금장치를 설치했으므로 밸브 배열 점검이 불필요하다고 판단하고 V53 개방 상태도 문제없다고 판단한 비보수적 의사결정을 직접 서술함."
+    },
+    {
+      "attribute": "WE1",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "보고서가 다루지 않는 영역(not_covered)으로 근거 인용이 없으며 insufficient 판정이 타당함을 확인함."
+    },
+    {
+      "attribute": "WE2",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "보고서가 다루지 않는 영역(not_covered)으로 근거 인용이 없으며 insufficient 판정이 타당함을 확인함."
+    },
+    {
+      "attribute": "WE3",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "보고서가 다루지 않는 영역(not_covered)으로 근거 인용이 없으며 insufficient 판정이 타당함을 확인함."
+    },
+    {
+      "attribute": "WE4",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "보고서가 다루지 않는 영역(not_covered)으로 근거 인용이 없으며 insufficient 판정이 타당함을 확인함."
+    },
+    {
+      "attribute": "CL1",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p016-02 인용이 월성3,4호기 시운전 중 확인된 유량스위치 미설치 설계변경이 월성2호기에 반영되지 않았음을, p017-01이 당시 설계변경 전파 체계가 없었음을 서술함. 인용 자체는 사건 이전 조건이며 '개선이 필요함' 부분은 인용에 포함되지 않음."
+    },
+    {
+      "attribute": "RC1",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "보고서가 다루지 않는 영역(not_covered)으로 근거 인용이 없으며 insufficient 판정이 타당함을 확인함."
+    },
+    {
+      "attribute": "RC2",
+      "original_decision": "insufficient",
+      "support_level": "unsupported",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "insufficient",
+      "route": "pass",
+      "audit_note": "보고서가 다루지 않는 영역(not_covered)으로 근거 인용이 없으며 insufficient 판정이 타당함을 확인함."
+    },
+    {
+      "attribute": "WP1",
+      "original_decision": "weak",
+      "support_level": "partial",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p012-01 인용은 V53 상시 조절개방 상태에서의 1인 단독 방출운전이라는 사건 이전 작업조건을 보여 주고, p011-01은 1인 유량조절이 어렵다는 조사자 평가임. 인용에 '사건이 발생되었음'이라는 결과 표현이 포함되나 근거의 핵심은 사건 이전의 작업배정 조건임."
+    },
+    {
+      "attribute": "WP2",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p016-02 인용 두 개가 설계문서 간 불일치 검토 미흡으로 유량스위치가 설치되지 않고 타 호기 설계변경이 미적용된 사건 이전 설계 형상관리 결함을 직접 서술함."
+    },
+    {
+      "attribute": "WP3",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p010-05 인용이 현장제어반 부착물에 V21 조작정보만 있고 V53은 기술되지 않은 문서 불완전 상태를 직접 서술함."
+    },
+    {
+      "attribute": "WP4",
+      "original_decision": "weak",
+      "support_level": "supports",
+      "overreach": false,
+      "outcome_as_cause": false,
+      "suggested_decision": "weak",
+      "route": "pass",
+      "audit_note": "p011-01(절차와 달리 V53 상시 조절개방), p007-07(절차서에 따른 방출유량·수위 감시 미이행) 인용이 절차 미준수를 직접 보여 줌. p010-04 인용은 필수사용 절차라는 규범 서술로 단독으로는 위반을 보여 주지 않음."
+    }
+  ]
+}

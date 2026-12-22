@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S3b 40-Attribute Assessment Schema",
+  "type": "object",
+  "required": ["case_id", "model", "attributes"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}$" },
+    "model": { "type": "string", "enum": ["gemini", "claude", "chatgpt"] },
+    "attributes": {
+      "type": "array",
+      "minItems": 40,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": [
+          "attribute",
+          "evidence",
+          "evidence_level",
+          "counter_evidence",
+          "cause_ids",
+          "decision",
+          "basis",
+          "reason",
+          "confidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "attribute": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["para_id", "quote", "section", "print_page", "pdf_page"],
+              "additionalProperties": false,
+              "properties": {
+                "para_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}-p[0-9]{3}-[0-9]{2}$" },
+                "quote": { "type": "string", "minLength": 1 },
+                "section": { "type": "string" },
+                "print_page": { "type": ["integer", "null"] },
+                "pdf_page": { "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "evidence_level": { "type": "string", "enum": ["stated", "inferred", "none"] },
+          "counter_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["para_id", "quote"],
+              "additionalProperties": false,
+              "properties": {
+                "para_id": { "type": "string", "pattern": "^ROOT-[0-9]{3}-p[0-9]{3}-[0-9]{2}$" },
+                "quote": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "cause_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^C[0-9]+$" }
+          },
+          "decision": { "type": "string", "enum": ["weak", "not_weak", "insufficient"] },
+          "basis": { "type": "string", "enum": ["n/a", "reviewed_ok", "not_covered"] },
+          "reason": { "type": "string", "minLength": 10 },
+          "confidence": { "type": "string", "enum": ["high", "medium", "low"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "policy": "Holdout test set for sllm-qlora-way: all 15 cases are test; never used for training or tuning.",
+  "total_cases": 15,
+  "test": [
+    "ROOT-101",
+    "ROOT-102",
+    "ROOT-103",
+    "ROOT-104",
+    "ROOT-105",
+    "ROOT-106",
+    "ROOT-107",
+    "ROOT-108",
+    "ROOT-109",
+    "ROOT-110",
+    "ROOT-111",
+    "ROOT-112",
+    "ROOT-113",
+    "ROOT-114",
+    "ROOT-115"
+  ],
+  "folds": [],
+  "case_to_split": {
+    "ROOT-101": "holdout",
+    "ROOT-102": "holdout",
+    "ROOT-103": "holdout",
+    "ROOT-104": "holdout",
+    "ROOT-105": "holdout",
+    "ROOT-106": "holdout",
+    "ROOT-107": "holdout",
+    "ROOT-108": "holdout",
+    "ROOT-109": "holdout",
+    "ROOT-110": "holdout",
+    "ROOT-111": "holdout",
+    "ROOT-112": "holdout",
+    "ROOT-113": "holdout",
+    "ROOT-114": "holdout",
+    "ROOT-115": "holdout"
+  }
+}

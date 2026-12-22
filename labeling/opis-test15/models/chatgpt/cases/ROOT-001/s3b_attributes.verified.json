@@ -1,0 +1,629 @@
+{
+  "case_id": "ROOT-001",
+  "model": "chatgpt",
+  "attributes": [
+    {
+      "attribute": "PA1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p010-03",
+          "quote": "- (절차서 미사용) 현장운전원은 TK5 방출운전을 수차례(약 10회) 수행한 경험\n을 토대로 자신이 해당 운전업무에 숙달된 것으로 판단함에 따라, 00000\n000000000000000000000000 절차서를 미소지한 상태로 액체방사성물질 방출 관",
+          "section": "3.2.2",
+          "print_page": 6,
+          "pdf_page": 10
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C2"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "필수사용 절차를 경험으로 대체해 미소지한 상태로 업무를 수행했다고 직접 분석한다. PA1은 절차 중요성을 숙달 판단으로 대체한 인식과 사용행태를 대상으로 C2와 연결한다. 사후 절차 비치는 당시 이탈을 상쇄하지 않는다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "PA2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "현장운전원의 업무와 조치 누락은 확인했지만 자신의 업무책임을 어떻게 이해했는지는 별도 확인되지 않는다. 절차 미사용을 책임의식 전반의 결함으로 확대하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "PA3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p008-01",
+          "quote": "상태를 확인한 후 이를 주제어실에 보고하였고, 10:10경 주제어실 지시로 day\nshift 현장운전원은 V21(잠금장치 해제 후)와 V53 격리를 수행하였다."
+        }
+      ],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "구두 인계와 보고, 정규일지 누락을 검토했다. 기록 전달의 결함은 CO1·WP3으로 다루며 조직 안팎의 협력·팀워크 전체가 약했다는 독립 근거는 부족하다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "QA1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "비계획 방출과 LEM 기능 누락은 확인했으나 복잡한 원자력기술의 예기치 못한 사건 가능성을 인식하지 않았다는 별도 서술은 없다. 사건 결과로 이 속성을 선정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "QA2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p011-02",
+          "quote": "- (인적오류예방기법 수행 미흡) 자기진단, 의문을 갖는 태도, 불확실시 중지, 절\n차수행단계 표시기법(서클 & 슬래시) 등 인적오류예방기법이 활용되지 않음에\n따라, 1) 평소와 기기의 반응이 상이하여 V21의 격리상태가 불확실한 상태에\n서 V21 최종 개방상태 확인, 2) 재순환운전 전 밸브 격리상태 점검, 3) 재순환\n운전 직후 배출유량 형성 및 TK5 수위감소 점검이 적절히 수행되지 못하였음.",
+          "section": "3.2.2",
+          "print_page": 7,
+          "pdf_page": 11
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C1",
+        "C2"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "평소와 다른 기기반응으로 V21 격리가 불확실했음에도 불확실시 중지와 최종상태 확인이 수행되지 않았다는 직접 서술이다. C1·C2의 잘못된 격리확정과 이어진다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "QA3",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p011-01",
+          "quote": "또한 그간 배출운전을\n담당한 현장운전원들은 V53의 조절개방상태가 000000000 00 절차의 기술내용\n과 달랐음을 인지하고 의문을 가졌으나, 이에 대한 문제점이 제기되지 않았음.",
+          "section": "3.2.2",
+          "print_page": 7,
+          "pdf_page": 11
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C2",
+        "C5"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "운전원들이 절차와 다른 V53 상태에 의문을 가졌으나 문제를 제기하지 않았다고 직접 서술한다. 의문제기 행동의 결여를 C2·C5와 연결하며, 그 동기나 보복문화는 추정하지 않는다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "QA4",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p010-01",
+          "quote": "- 현장운전원은 자신이 수행한 과거 재순환운전 중 배출유량과 TK5 수위에 특\n이사항이 없었던 자신의 운전경험을 토대로, 본 사건에서도 문제가 없을 것으\n로 자의적으로 판단함에 따라 TK5 수위 및 배출유량을 적절히 확인하지 않고\n이석하였음.",
+          "section": "3.2.1",
+          "print_page": 6,
+          "pdf_page": 10
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C1",
+        "C2"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "과거 재순환에서 이상이 없었다는 경험으로 이번에도 문제없다고 판단해 수위·유량을 확인하지 않았다고 명시한다. C1·C2의 감시누락을 유발한 자만 판단이며 결과만으로 선정한 것이 아니다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "CO1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p012-01",
+          "quote": "· (운전원일지 미작성) 현장운전원은 중요작업 및 운전조작사항을 근무일지에\n기록하고 근무교대 시 인수인계에 사용하여야 하나, 현장운전원은 근무중\n운전조작 내용을 운전원일지에 기록하지 않았음. 근무교대 인수인계는 현장\n사무실에 비치된 보조일지와 액체폐기물 현황판에 단순하게 기록된 내용을\n토대로 수행되었음.",
+          "section": "3.2.2",
+          "print_page": 8,
+          "pdf_page": 12
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p008-01",
+          "quote": "상태를 확인한 후 이를 주제어실에 보고하였고, 10:10경 주제어실 지시로 day\nshift 현장운전원은 V21(잠금장치 해제 후)와 V53 격리를 수행하였다."
+        }
+      ],
+      "cause_ids": [
+        "C6"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "운전조작이 정규일지에 기록되지 않고 단순 보조자료로 인계되어 주제어실 일지에도 이력이 남지 않은 경로가 직접 확인된다. C6의 업무 안전정보 전달 결함이다. 인지 후 적절한 보고는 당시 인계기록 결함과 구분한다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "CO2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "주제어실의 사건 후 격리 지시는 확인되지만 리더가 운영·조직 의사결정의 근거를 언제 어떻게 전달했는지는 다루지 않는다. 전달 지연이나 근거 은폐의 단서도 확인되지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CO3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p008-01",
+          "quote": "상태를 확인한 후 이를 주제어실에 보고하였고, 10:10경 주제어실 지시로 day\nshift 현장운전원은 V21(잠금장치 해제 후)와 V53 격리를 수행하였다."
+        }
+      ],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "일지 누락과 문제제기 부재는 확인했으나 정보의 의도적 비공유나 수직·수평 관계의 솔직성 결여를 직접 입증하지 않는다. 사건 후 즉시 보고라는 반대 정황도 있어 투명성 전반을 단정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CO4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "운전수칙과 사후 교육계획은 검토했으나 사건 전 리더의 안전 최우선 방침 전파 빈도나 내용에 관한 서술은 없다. 교육계획에서 방침 전파의 결함을 역추정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "단독 수행, 높은 밸브 위치와 이동 부담은 확인된다. 인력·설비·예산에 대한 리더의 자원지원 결정이나 지원 부재가 직접 확인되지 않아 작업부담을 리더의 자원결함으로 확대하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "조사팀의 현장 입회는 사건조사 활동이다. 사건 전 조직 리더의 현장 순시·관찰·코칭 실태는 서술되지 않으며 순시 미실시라는 단서도 확인되지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "운전편의 관행은 확인했으나 보상·징벌·성과 유인 체계에 관한 정보는 없다. 편의 추구를 성과 압력이나 부적절한 인센티브로 추정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "운전편의 우선 행동은 현장운전원 수준에서 명시된다. 리더가 원자력안전보다 편의를 우선하여 결정했다는 근거는 없으므로 리더의 전략적 방침 이탈로 단정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA5",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p017-01",
+          "quote": "※ 월성3,4호기 시운전 당시에는 건설원전의 설계변경이 가동원전으로 전파되는 체계가\n마련되지 않았음. 현재에는 건설원전과 가동원전 간 설계변경 정보를 전파하는 가동\n-건설원전 설계기술 협의체(’23.09 ~ )가 운영되고 있으나, 건설원전에서 가동원전으\n로의 설계변경 정보가 주요 현안 위주로 전달되는 미흡사항이 있어 개선이 필요함.",
+          "section": "3.4.1",
+          "print_page": 13,
+          "pdf_page": 17
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C4"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "건설호기 변경의 가동호기 전파체계가 없었고 현 협의체도 주요 현안 위주 전달에 한계가 있다고 직접 서술한다. C4의 동일호기 변경 미적용을 설명하는 조직 변화관리 결함이다. 협의체 신설 자체는 반대 정황이나 누락된 변경의 반영을 입증하지 않는다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "LA6",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p026-01",
+          "quote": "2. 시료채취 및 분석(방안부 교대근무자)\n1) 재순환율 계산하여 1 이상임을 확인\n2) 시료 채취 후 발전부운전원에게 재순환펌프 정지 요청\n3) 시료 분석 및 분석 결과로 방출가능 여부 평가\n3. 배출관리\n1) 분석결과를 근거로 액체폐기물 배출관리보고서의 배출관리 항목 작성\n2) 배출가능 평가기준에 만족한 경우 방안부 배출 승인"
+        }
+      ],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "reviewed_ok",
+      "reason": "붙임3은 발전부 현장운전원, 방안부 담당자의 운전·분석·승인 역할을 구분한다. 실제 수행 누락은 확인되지만 역할·권한 정의가 불명확해서 발생했다는 서술은 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA7",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "시운전 Remote 시험과 설계검토 누락은 확인된다. 그러나 리더의 지속적인 안전진단 수단과 운영 실태가 제시되지 않아 단발 시험 누락을 지속적 진단체계 전반의 결함으로 일반화하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "LA8",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "보고서는 현장 조작과 설계관리 경과를 다룬다. 리더가 안전행동의 본보기를 보였는지에 관한 직접 사례나 이탈 단서는 확인되지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "DM1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p009-05",
+          "quote": "① (재순환운전 전 V21, V53 점검 누락) 현장운전원은 01:13경 본인이 V21을 격리\n하고 잠금장치를 설치하였으므로, 재순환운전 전 별도의 밸브 배열 점검이 불필\n요할 것으로 판단함에 따라 V21의 격리상태를 확인하지 않았음.",
+          "section": "3.2.1",
+          "print_page": 5,
+          "pdf_page": 9
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C1",
+        "C2"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "잠금장치를 설치했으므로 별도 밸브배열 점검이 필요없다는 판단이 절차상의 재확인 단계를 대체했다. C1·C2와 연결되는 체계적 의사결정 방법의 이탈이며 단순히 사고 발생을 근거로 삼지 않는다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "DM2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p009-05",
+          "quote": "또한 V53의 경\n우에 대해서도 방출운전 중 일정유량 유지를 위해 격리한 조작사례가 없고,\nV21이 격리상태이므로 V53 조절개방 상태가 유지되어도 재순환운전 중 문제가\n발생하지 않을 것으로 판단하였음.",
+          "section": "3.2.1",
+          "print_page": 5,
+          "pdf_page": 9
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C1",
+        "C5"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "V21이 닫혀 있을 것이라는 전제 아래 V53을 개방해 두어도 문제가 없다고 판단했다. 이중 방벽을 보수적으로 확보하기보다 확인되지 않은 단일 방벽에 의존한 결정이 C1·C5와 연결된다. DM1과 달리 판단의 위험수용 성향을 대상으로 한다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "DM3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p026-01",
+          "quote": "3. 배출관리\n1) 분석결과를 근거로 액체폐기물 배출관리보고서의 배출관리 항목 작성\n2) 배출가능 평가기준에 만족한 경우 방안부 배출 승인"
+        }
+      ],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "reviewed_ok",
+      "reason": "붙임3의 시료분석·방출승인·운전조작 담당자 구분과 사건 후 주제어실 지시를 검토했다. 의사결정 책임의 공백이나 서로 상충하는 책임배분은 명시되지 않았다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WE1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "운전원 면담을 통한 절차 불일치 인지와 문제제기 부재는 확인했으나 존엄과 상호존중의 실제 운영을 보여주는 진술은 없다. 문제제기 부재의 동기를 해당 업무환경 결함으로 추정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WE2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "운전원 면담을 통한 절차 불일치 인지와 문제제기 부재는 확인했으나 의견 제기의 격려와 존중의 실제 운영을 보여주는 진술은 없다. 문제제기 부재의 동기를 해당 업무환경 결함으로 추정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WE3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "운전원 면담을 통한 절차 불일치 인지와 문제제기 부재는 확인했으나 직원·조직간 신뢰의 실제 운영을 보여주는 진술은 없다. 문제제기 부재의 동기를 해당 업무환경 결함으로 추정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WE4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "운전원 면담을 통한 절차 불일치 인지와 문제제기 부재는 확인했으나 갈등의 공정하고 객관적인 해결의 실제 운영을 보여주는 진술은 없다. 문제제기 부재의 동기를 해당 업무환경 결함으로 추정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CL1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "후행호기 설계변경 미전파는 확인된다. 건설 변경관리 문제와 운전경험의 수집·분석·시의적 조치 체계를 구분하며, 별도의 운전경험 관리 결함을 확정할 근거는 부족하다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CL2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "장기간 LEM 기능누락과 시운전 검토 미흡은 확인된다. 정기 자체평가의 범위·수행·결과가 제시되지 않아 기능누락의 존속만으로 정기 자체진단 부재를 단정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CL3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "후행호기 설계검토와 변경 적용은 다루지만 지식·기술·안전성능 향상을 위한 벤치마킹 활동의 운영 실태나 이탈 단서는 별도로 제시되지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "CL4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "인적오류예방기법 미활용과 사후 실습·평가 교육계획은 확인된다. 사건 전 교육 내용·수료·효과평가의 직접 자료가 없어 수행오류나 사후 교육만으로 교육체계 결함을 확정하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "PI1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "V53 상태에 대한 의문이 문제로 제기되지 않은 사실은 확인된다. CAP 접수 용이성·실제 접수·운영 절차는 확인되지 않으므로 QA3의 행동 결함을 CAP 제도 결함으로 옮기지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "PI2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p012-02",
+          "quote": "현장운전원 면담,\n방출운전/인적행위 관련 운영절차서 등 검토, 액체폐기물계통 방출운전 관행 등\n에 근거하여 방출운전 중 절차서 미사용, 부적절한 운전관행, 인적오류예방기법\n사용 미흡 등에 의해 배출밸브가 적절히 격리되지 못한 것으로 분석한 것이 적\n절한 것으로 판단하며, 원인분석 결과를 토대로 재발방지대책을 수립하도록 요\n구하였다."
+        }
+      ],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "reviewed_ok",
+      "reason": "조사보고서는 면담·운영절차·관행 검토에 근거한 원인분석과 보완된 영향평가를 적절하다고 검토했다. 이 사건에서 원인분석 평가가 부실했다는 직접 근거는 확인되지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "PI3",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "n/a",
+      "reason": "후행호기 시정사항의 미반영과 사건 후 조치는 확인했다. 월성2호기가 자체 문제로 접수한 뒤 시정기한·중요도에 반하여 방치했는지 확인되지 않아 변경전파 실패를 시정 지연으로 재분류하지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "PI4",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "not_weak",
+      "basis": "not_covered",
+      "reason": "설계누락의 장기 존속을 검토했으나 CAP 등 수집정보를 이용한 주기적 경향분석의 수행이나 결함은 제시되지 않는다. 장기 존속 자체를 경향분석 실패의 근거로 쓰지 않는다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "RC1",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "절차와 실제의 차이에 의문이 있었으나 문제를 제기하지 않았다는 행동은 확인된다. 권리·의무를 보장하는 우려 제기 정책의 존재·접근성·운영 여부는 서술되지 않아 제도 결함으로 단정할 수 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "RC2",
+      "evidence": [],
+      "evidence_level": "none",
+      "counter_evidence": [],
+      "cause_ids": [],
+      "decision": "insufficient",
+      "basis": "not_covered",
+      "reason": "절차와 실제의 차이에 의문이 있었으나 문제를 제기하지 않았다는 행동은 확인된다. 독립적인 안전건의 접수·처리 프로세스의 존재·접근성·운영 여부는 서술되지 않아 제도 결함으로 단정할 수 없다.",
+      "confidence": "medium"
+    },
+    {
+      "attribute": "WP1",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p012-01",
+          "quote": "· (방출운전 1인 단독 수행) 운전편의 관행으로 항시 V53이 조절개방된 상태\n(2개 방벽 중 1개 상실)에서, 현장운전원이 방출운전 단독 수행과정에서의\nV21 격리오류로 인해 사건이 발생되었음.",
+          "section": "3.2.2",
+          "print_page": 8,
+          "pdf_page": 12
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C5"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "V53 격리방벽이 관행으로 상실된 상태에서 단독 방출운전 중 V21 격리오류가 중첩되었다고 직접 평가한다. C5와 연결되는 작업 수행조건과 확인 방벽 구성의 결함이며, 사후 2인 개정에서 과거 결함을 역추정한 것이 아니다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "WP2",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p016-02",
+          "quote": "1) (설계문서 간 불일치 및 검토미흡) LEM 샘플모드 전환용 유량스위치는 액체\n폐기물계통(79210)에 속하였으나 이의 설계문서에는 이의 설치에 대한 내용\n이 기술되지 않고 LEM 계통(67882)의 설계문서에만 언급되어 있었으나 이에\n대한 검토가 미흡하여 해당 유량스위치가 설치되지 못하였음.",
+          "section": "3.4.1",
+          "print_page": 12,
+          "pdf_page": 16
+        },
+        {
+          "para_id": "ROOT-001-p018-02",
+          "quote": "유량스위치 FS34-1이 설치되었다면 금번 사건이 비계획적 방\n출에는 해당되나 미통제상태에서의 방출은 방지할 수 있었을 것으로 판단한다.",
+          "section": "3.4.3",
+          "print_page": 14,
+          "pdf_page": 18
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C3",
+        "C4"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "설계문서에 요구된 FS34-1이 구현되지 않았고 후행호기 변경도 적용되지 않아 LEM 자동감시 방벽이 누락되었다. C3·C4에 연결되는 설계 일치성·심층방어 유지 결함이다. 수치상 설계여유 초과가 있었다고 주장하지 않는다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "WP3",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p010-05",
+          "quote": "· 현장운전원은 방출운전 관련 업무 시 000000000000000000000000000 절차서대\n신 액체폐기물계통 현장제어반의 미믹 등 계통정보를 활용하였으나, 해당 현\n장제어반의 방출운전 관련 현장부착물에는 배출밸브로서 V21에 대한 조작정\n보만 기술되었고 000000000000와 달리 V53 밸브에 대해서는 기술되지 않음.",
+          "section": "3.2.2",
+          "print_page": 6,
+          "pdf_page": 10
+        },
+        {
+          "para_id": "ROOT-001-p012-01",
+          "quote": "※ 현장운전원이 운전원일지에 방출운전 관련 운전조작 내용을 기록하지 않음에\n따라 주제어실 운전원일지에도 해당 운전조작 이력이 기록되지 않았음. 주제어\n실 운전원일지의 현장운전조작사항은 통상 현장운전원의 기록내용을 토대로 작\n성됨.",
+          "section": "3.2.2",
+          "print_page": 8,
+          "pdf_page": 12
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [],
+      "cause_ids": [
+        "C2",
+        "C6"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "실제 절차 대용으로 사용한 현장부착물에 V53 조작정보가 빠졌고 정규 운전일지에도 조작이력이 없었다. C2·C6의 잘못된 조작 판단과 인계정보 누락을 설명하는 문서 정확성·기록완전성 결함이다. CO1은 전달 경로를, 이 속성은 문서 내용을 대상으로 한다.",
+      "confidence": "high"
+    },
+    {
+      "attribute": "WP4",
+      "evidence": [
+        {
+          "para_id": "ROOT-001-p007-06",
+          "quote": "이후 현장운전원은 액체방사성물질 추가 방출을 위한\nTK5 재순환운전 전 점검에서 V21과 V53의 격리상태를 00000000000000000000\n00000000 절차서에 따라 확인했어야 했으나 해당 점검이 수행되지 않았다.",
+          "section": "3.5",
+          "print_page": 3,
+          "pdf_page": 7
+        },
+        {
+          "para_id": "ROOT-001-p009-06",
+          "quote": "② (재순환운전 중 누설가능성 점검 누락) 현장운전원은 재순환운전 수행을 위해\nTK5의 배출펌프 P5를 기동한 후, 액체폐기물계통 현장제어반에서 배출유량\n(FI-34) 형성 및 TK5 수위 변화 여부를 감시하여 재순환운전 중 비정상적인 외\n부방출의 발생을 확인하고 이에 대한 조치를 수행할 수 있었으나, 당시 현장운\n전원은 이를 적절히 확인하지 않았음.\n- 5 -",
+          "section": "3.2.1",
+          "print_page": 5,
+          "pdf_page": 9
+        }
+      ],
+      "evidence_level": "stated",
+      "counter_evidence": [
+        {
+          "para_id": "ROOT-001-p008-01",
+          "quote": "상태를 확인한 후 이를 주제어실에 보고하였고, 10:10경 주제어실 지시로 day\nshift 현장운전원은 V21(잠금장치 해제 후)와 V53 격리를 수행하였다."
+        }
+      ],
+      "cause_ids": [
+        "C1"
+      ],
+      "decision": "weak",
+      "basis": "n/a",
+      "reason": "재순환 전 절차에 따른 V21·V53 격리 점검을 수행하지 않았고 기동 후 유량·수위 감시도 이행하지 않았다. C1의 직접 경로에 연결된다. PA1의 절차 중요성 대체 판단과 구분하여 구체적인 수행단계 미준수를 판정한다.",
+      "confidence": "high"
+    }
+  ]
+}

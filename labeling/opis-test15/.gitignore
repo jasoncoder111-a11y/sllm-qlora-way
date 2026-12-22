@@ -1,0 +1,14 @@
+sources_local/
+*.pdf
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+!.env.example
+.cache/
+
+# test15: 원문 PDF 15건은 다른 컴퓨터에서 같은 S0 입력을 쓰도록 포함
+!sources_local/
+!sources_local/ROOT-1*.pdf

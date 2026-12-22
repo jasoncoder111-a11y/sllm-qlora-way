@@ -1,0 +1,26 @@
+{
+  "queue_id": "ROOT-110",
+  "event_id": "180306HB2",
+  "event_year": 2018,
+  "event_date": "2018-03-06",
+  "report_number": "2018-03",
+  "split": "holdout",
+  "local_pdf": "ROOT-110_180306HB2.pdf",
+  "actual_sha256": "cb1d5b0bc8b50fcadb51113f8f81dedbcafdbb7868a47c71f02018341d2709b5",
+  "expected_sha256": "cb1d5b0bc8b50fcadb51113f8f81dedbcafdbb7868a47c71f02018341d2709b5",
+  "sha256_match": true,
+  "actual_size_bytes": 666106,
+  "actual_pdf_pages": 29,
+  "expected_pdf_pages": 29,
+  "pages_match": true,
+  "dominant_print_offset": 1,
+  "ocr_pages": [
+    28
+  ],
+  "ocr_page_count": 1,
+  "hangul_ratio": 0.6851,
+  "paragraph_count": 168,
+  "chunk_count": 3,
+  "total_token_estimate": 12340,
+  "ocr_quality_ok": true
+}

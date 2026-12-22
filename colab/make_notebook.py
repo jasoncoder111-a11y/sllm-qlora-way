@@ -198,6 +198,7 @@ for name in ["train.jsonl", "valid.jsonl"]:
     print(name, sum(1 for _ in open(data / name, encoding="utf-8")), "행", "sha256", sha[:8])
 run_dir = pathlib.Path(WORK, "runs", RUN_ID)
 old = [p.parent for p in pathlib.Path(INPUT).rglob("status.json") if p.parent.name == RUN_ID]
+old.sort(key=lambda d: -len(list((d / "checkpoints").glob("checkpoint-*"))))   # 체크포인트 있는 쪽 먼저(results.zip이 풀려 있어도)
 if old and not run_dir.exists():
     shutil.copytree(old[0], run_dir)
     print("지난 결과에서 이어감:", sorted(x.name for x in (run_dir / "checkpoints").glob("checkpoint-*")) if (run_dir / "checkpoints").exists() else "체크포인트 없음")

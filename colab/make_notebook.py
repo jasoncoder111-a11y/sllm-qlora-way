@@ -11,7 +11,7 @@ CELLS = [
 결과는 모두 Drive `sqw/<PROJECT>/runs/<RUN_ID>/`에 남습니다. 끝나면 9번 셀 출력을 Claude에게 붙여 넣거나, Drive 동기화 폴더를 Claude가 읽게 하세요."""),
     ("code", """# 1. 설정
 PROJECT = "sllm-qlora-way"          # projects/ 아래 폴더 이름
-RUN_ID = "b0-exaone3.5-7.8b"          # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하면 학습 없이 추론만)
+RUN_ID = "r001-gemma4-e4b"     # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하면 학습 없이 추론만)
 GIT_REF = "main"               # 재현하려면 커밋 SHA로 고정
 SMOKE_STEPS = 0                # 0이면 본 학습. 처음 한 번은 8로 시험
 TIME_BUDGET_MIN = 600          # 이 시간이 지나면 저장 후 멈춤 (무료 세션 최대 12시간)
@@ -60,12 +60,16 @@ else:
     !cd /content/sqw && python -m sqw.train --config {CFG} --run_dir {RUN_DIR} --project_root {PROJ_DIR} --time_budget_min {TIME_BUDGET_MIN} {extra}
 """),
     ("code", """# 8. 추론 (채점은 로컬에서 Claude가 sqw.score로)
-import os
+import os, json, pathlib
 CFG = f"/content/sqw/projects/{PROJECT}/runs/{RUN_ID}.yaml"
 adapter = f"{RUN_DIR}/adapter"
-for sp in PREDICT_SPLITS:
-    a = f"--adapter {adapter}" if os.path.isdir(adapter) else ""
-    !cd /content/sqw && python -m sqw.predict --config {CFG} --split {sp} --project_root {PROJ_DIR} {a} --out {RUN_DIR}/predictions/{sp}.jsonl
+st = json.loads(pathlib.Path(RUN_DIR, "status.json").read_text()) if pathlib.Path(RUN_DIR, "status.json").exists() else {}
+if not RUN_ID.startswith("b0-") and not (st.get("state") == "trained" and os.path.isdir(adapter)):
+    print("학습이 끝나지 않아 추론을 건너뜀(어댑터 없이 돌리면 학습 전 모델 결과가 됨). 상태:", st.get("state"), "→ 7번 셀부터 다시")
+else:
+    for sp in PREDICT_SPLITS:
+        a = f"--adapter {adapter}" if os.path.isdir(adapter) else ""
+        !cd /content/sqw && python -m sqw.predict --config {CFG} --split {sp} --project_root {PROJ_DIR} {a} --out {RUN_DIR}/predictions/{sp}.jsonl
 """),
     ("code", """# 9. 요약 (이 출력을 Claude에게 전달)
 !cat {RUN_DIR}/status.json; echo; tail -n 8 {RUN_DIR}/logs/train_log.jsonl 2>/dev/null; wc -l {RUN_DIR}/predictions/*.jsonl; ls -la {RUN_DIR} {RUN_DIR}/predictions 2>/dev/null

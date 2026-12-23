@@ -299,3 +299,11 @@
 - Kaggle 주간 GPU 한도를 다 써서, 남은 34 step과 valid 추론은 사용자 본인 계정의 Colab(T4)에서 한다. 다른 Kaggle 계정은 쓰지 않는다(CLAUDE.md: 한도 회피용 다계정 금지).
 - Kaggle 218 step 버전 Output의 `runs/r001-gemma4-e4b/`(체크포인트 포함)를 Drive `sqw/sllm-qlora-way/runs/`로 옮겨 `colab/train.ipynb`로 이어간다.
 - `colab/train.ipynb` 고침: 기본 RUN_ID를 `r001-gemma4-e4b`로. 학습 run인데 상태가 trained가 아니거나 어댑터가 없으면 추론을 건너뛴다(전에는 어댑터 없이 학습 전 모델로 추론해 같은 파일 이름으로 저장할 수 있었다).
+
+## 33. r001-gemma4-e4b 결과 (2026-12-24)
+- Colab T4에서 checkpoint-218부터 이어 252 step 완료(`status.json`: trained, resumed_from checkpoint-218, sessions 3, 이번 세션 117.4분). 이어서 valid 273행 추론(9.83초/행, 잘림 0). 예측의 id·meta·정답은 로컬 valid와 모두 같다. 숫자는 `metrics/r001-gemma4-e4b_valid.json`, AI 검수 정답 기준.
+- F1 0.4324(CI 0.2581~0.5393), 정밀도 0.9412, 재현율 0.2807(tp 16, fp 1, fn 41, tn 215). 형식 0.9853(인용 200자 초과 4행), 인용 확보 1.0, 정답 인용 일치 0.7143(14행).
+- 학습 전 b0-gemma4-e4b 0.5211 대비 -0.089, 사건 단위 차이 95% 구간 -0.202~0.064(2,000회, seed 0). 가설 기각: F1이 오르지 않았고 0.554도 못 넘었다.
+- 읽기: 형식 문제는 학습으로 풀렸다(0.0→0.9853). 대신 취약을 17행만 말한다(정답 57행). 틀린 취약은 1행뿐이라, 순서는 맞게 매기면서 문턱이 너무 높은 상태일 수 있다 [추정]. train 취약 비율 17.5%를 그대로 배운 결과로 보인다 [추정]. eval_loss는 step 126 0.2177 → 252 0.2247로 2번째 epoch에 조금 올랐다(train loss 평균 0.068).
+- 사건별 정답 취약/예측 취약/맞춤: ROOT-013 15/5/5, 027 10/2/2, 022 8/4/4, 024 8/3/3, 005 7/2/2, 018 6/1/0, 015 3/0/0, 033 0/0/0.
+- 어댑터는 Drive `sqw/sllm-qlora-way/runs/r001-gemma4-e4b/adapter/`(Apache-2.0, 저장소에는 넣지 않음). step 126 체크포인트는 save_total_limit 2로 남아 있지 않다.

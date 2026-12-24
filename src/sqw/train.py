@@ -68,11 +68,30 @@ class Collator:
         return {"input_ids": ids, "labels": lab, "attention_mask": att}
 
 
+def oversample(rows: list[dict], spec: dict | None) -> list[dict]:
+    """data.oversample {match: 정답에 들어 있는 문자열, factor: 정수}: 정답이 match를 포함하는 행을 factor번 넣는다.
+    train에만 쓴다. 순서는 Trainer가 섞는다."""
+    if not spec:
+        return rows
+    k = int(spec.get("factor", 1))
+    if k < 1 or not spec.get("match"):
+        raise SystemExit("data.oversample에는 match와 1 이상의 factor가 필요합니다")
+    out = []
+    for r in rows:
+        out += [r] * (k if spec["match"] in r["messages"][-1]["content"] else 1)
+    return out
+
+
 def load_split(cfg, key, root, tokenizer):
     rows = read_jsonl(resolve(cfg, key, root))
     errs = validate(rows)
     if errs:
         raise SystemExit(f"{key} 데이터 오류 {len(errs)}건, 예: {errs[:3]}")
+    if key == "train":
+        n0 = len(rows)
+        rows = oversample(rows, cfg["data"].get("oversample"))
+        if len(rows) != n0:
+            print(f"train 중복 넣기: {n0}행 → {len(rows)}행")
     ck = models.chat_kwargs(cfg)
     enc = [encode(tokenizer, r, cfg["data"]["max_seq_len"], ck) for r in rows]
     kept = [e for e in enc if e]

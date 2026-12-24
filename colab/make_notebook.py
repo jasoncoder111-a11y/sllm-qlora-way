@@ -11,7 +11,7 @@ CELLS = [
 결과는 모두 Drive `sqw/<PROJECT>/runs/<RUN_ID>/`에 남습니다. 끝나면 9번 셀 출력을 Claude에게 붙여 넣거나, Drive 동기화 폴더를 Claude가 읽게 하세요."""),
     ("code", """# 1. 설정
 PROJECT = "sllm-qlora-way"          # projects/ 아래 폴더 이름
-RUN_ID = "r002-gemma4-e4b-threshold"  # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하거나 adapter_from이 있으면 학습 없이 추론만)
+RUN_ID = "r003-gemma4-e4b-oversample"  # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하거나 adapter_from이 있으면 학습 없이 추론만)
 GIT_REF = "main"               # 재현하려면 커밋 SHA로 고정
 SMOKE_STEPS = 0                # 0이면 본 학습. 처음 한 번은 8로 시험
 TIME_BUDGET_MIN = 600          # 이 시간이 지나면 저장 후 멈춤 (무료 세션 최대 12시간)

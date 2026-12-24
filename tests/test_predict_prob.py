@@ -59,3 +59,12 @@ def test_threshold_tool(tmp_path):
     assert res["threshold"] == 0.4 and res["chosen"]["f1"] == 1.0   # 0.4: 양성 3개 모두, c(0.3) 제외
     assert res["at_0.5"]["tp"] == 2 and res["auc"] == 1.0
     assert res["t_floor"] == 0.01   # e(0.01)는 양성 답이 없어 그 위로만
+
+
+def test_oversample():
+    from sqw.train import oversample
+    rows = [{"messages": [{"role": "assistant", "content": '{"vulnerable": true}'}]},
+            {"messages": [{"role": "assistant", "content": '{"vulnerable": false}'}]}]
+    assert oversample(rows, None) == rows
+    out = oversample(rows, {"match": '"vulnerable": true', "factor": 3})
+    assert len(out) == 4 and sum('true' in r["messages"][-1]["content"] for r in out) == 3

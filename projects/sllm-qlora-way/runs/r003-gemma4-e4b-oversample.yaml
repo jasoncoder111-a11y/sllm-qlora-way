@@ -1,0 +1,19 @@
+# G7 반복 2: train 취약 행을 2번씩 넣어 다시 학습. 평가는 r002와 같은 방식(판정 확률 + valid에서 문턱값 선택).
+# colab/train.ipynb, RUN_ID = "r003-gemma4-e4b-oversample". 비교 대상: r002-gemma4-e4b-threshold(valid F1 0.7478, loco 0.7288, AUC 0.9496).
+# 바꾼 변수는 "학습 데이터 구성" 하나: 취약 176행 ×2 (1,005행 → 1,181행, 취약 비율 17.5% → 29.8%). 나머지 학습 설정·판정 규칙은 r001·r002와 같음.
+extends: [../config/base.yaml, ../../../configs/models/gemma4-e4b.yaml]
+run:
+  id: r003-gemma4-e4b-oversample
+  hypothesis: "취약 행을 2번씩 보면 모델이 취약 근거를 더 잘 구별해, 문턱값을 고른 뒤의 valid F1과 loco F1이 r002(0.7478, 0.7288)보다 오르고 AUC도 0.9496보다 오른다"
+  changes: "data.oversample: 정답에 '\"vulnerable\": true'가 있는 train 행을 2번 넣음. 운영 설정만 eval_every_steps 148(epoch 끝마다 1번)"
+  expected: "valid F1 0.76~0.82, loco 0.74~0.80, AUC 0.95 이상, 고른 문턱값은 r002 0.0316보다 커짐 [추정]. 296 step, 학습 약 13.5시간 + eval 2번 약 0.9시간 → Colab 세션 2번(600분에서 멈추고 이어감), 이어서 확률·취약 답 생성 약 1시간 [추정: r001 Colab 약 161초/step, 취약 행이 평균 8% 김]"
+data:
+  oversample: {match: '"vulnerable": true', factor: 2}
+train:
+  eval_every_steps: 148
+decision:
+  prefix: '{"vulnerable":'
+  positive: ' true'
+  negative: ' false'
+  negative_output: '{"vulnerable": false, "rationale": "", "evidence": []}'
+  gen_min: 0.02

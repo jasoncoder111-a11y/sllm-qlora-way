@@ -11,7 +11,7 @@ CELLS = [
 결과는 모두 Drive `sqw/<PROJECT>/runs/<RUN_ID>/`에 남습니다. 끝나면 9번 셀 출력을 Claude에게 붙여 넣거나, Drive 동기화 폴더를 Claude가 읽게 하세요."""),
     ("code", """# 1. 설정
 PROJECT = "sllm-qlora-way"          # projects/ 아래 폴더 이름
-RUN_ID = "r001-gemma4-e4b"     # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하면 학습 없이 추론만)
+RUN_ID = "r002-gemma4-e4b-threshold"  # projects/<PROJECT>/runs/<RUN_ID>.yaml  (b0-로 시작하거나 adapter_from이 있으면 학습 없이 추론만)
 GIT_REF = "main"               # 재현하려면 커밋 SHA로 고정
 SMOKE_STEPS = 0                # 0이면 본 학습. 처음 한 번은 8로 시험
 TIME_BUDGET_MIN = 600          # 이 시간이 지나면 저장 후 멈춤 (무료 세션 최대 12시간)
@@ -52,19 +52,29 @@ print(st.read_text() if st.exists() else "새 run")
 print(sorted(p.name for p in pathlib.Path(RUN_DIR, "checkpoints").glob("checkpoint-*")) if pathlib.Path(RUN_DIR, "checkpoints").exists() else "체크포인트 없음")
 """),
     ("code", """# 7. 학습 (끊기면 이 셀만 다시 실행하면 이어감)
+import yaml
 CFG = f"/content/sqw/projects/{PROJECT}/runs/{RUN_ID}.yaml"
+RUN = yaml.safe_load(open(CFG, encoding="utf-8"))
+ADAPTER_FROM = (RUN.get("run") or {}).get("adapter_from")   # 다른 run의 어댑터를 그대로 쓰는 run(학습 없음)
 extra = f"--max_steps {SMOKE_STEPS}" if SMOKE_STEPS else ""
-if RUN_ID.startswith("b0-"):
-    print("베이스라인 run: 학습 건너뜀")
+if RUN_ID.startswith("b0-") or ADAPTER_FROM:
+    print("학습 없는 run: 학습 건너뜀", f"(어댑터: {ADAPTER_FROM})" if ADAPTER_FROM else "")
 else:
     !cd /content/sqw && python -m sqw.train --config {CFG} --run_dir {RUN_DIR} --project_root {PROJ_DIR} --time_budget_min {TIME_BUDGET_MIN} {extra}
 """),
     ("code", """# 8. 추론 (채점은 로컬에서 Claude가 sqw.score로)
-import os, json, pathlib
+import os, json, pathlib, yaml
 CFG = f"/content/sqw/projects/{PROJECT}/runs/{RUN_ID}.yaml"
-adapter = f"{RUN_DIR}/adapter"
-st = json.loads(pathlib.Path(RUN_DIR, "status.json").read_text()) if pathlib.Path(RUN_DIR, "status.json").exists() else {}
-if not RUN_ID.startswith("b0-") and not (st.get("state") == "trained" and os.path.isdir(adapter)):
+RUN = yaml.safe_load(open(CFG, encoding="utf-8"))
+ADAPTER_FROM = (RUN.get("run") or {}).get("adapter_from")
+src_dir = f"{PROJ_DIR}/runs/{ADAPTER_FROM}" if ADAPTER_FROM else RUN_DIR
+adapter = f"{src_dir}/adapter"
+st = json.loads(pathlib.Path(src_dir, "status.json").read_text()) if pathlib.Path(src_dir, "status.json").exists() else {}
+if RUN.get("decision"):  # 판정 확률 run: 확률(1단계) + 취약 답 생성(2단계). 끊기면 이 셀만 다시 실행
+    assert st.get("state") == "trained" and os.path.isdir(adapter), f"{src_dir}에 학습 끝난 어댑터가 없습니다"
+    for sp in PREDICT_SPLITS:
+        !cd /content/sqw && python -m sqw.predict_prob --config {CFG} --split {sp} --project_root {PROJ_DIR} --adapter {adapter} --out_dir {RUN_DIR}/predictions --time_budget_min {TIME_BUDGET_MIN}
+elif not RUN_ID.startswith("b0-") and not (st.get("state") == "trained" and os.path.isdir(adapter)):
     print("학습이 끝나지 않아 추론을 건너뜀(어댑터 없이 돌리면 학습 전 모델 결과가 됨). 상태:", st.get("state"), "→ 7번 셀부터 다시")
 else:
     for sp in PREDICT_SPLITS:

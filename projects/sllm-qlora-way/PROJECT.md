@@ -4,7 +4,7 @@
 
 ## 상태
 - 현재 단계: G3 완료(2026-12-21) → G4 스모크 통과 → `r001-gemma4-e4b` 학습 완료(2026-12-24): valid F1 0.4324로 학습 전 0.5211보다 낮음(너무 보수적, 재현율 0.28)
-- 다음 할 일: 다음 run 결정(사용자). 후보: 취약 확률 문턱값 조정(재학습 없음), 취약 행 가중/중복 학습
+- 다음 할 일: `r002-gemma4-e4b-threshold` 실행(사용자 승인 2026-12-24, 재학습 없이 r001 어댑터의 판정 문턱값만 valid에서 고름). Colab `train.ipynb` RUN_ID `r002-gemma4-e4b-threshold` → 7번은 건너뛰고 8번에서 확률·취약 답 생성 → 로컬 `eval/threshold.py`로 문턱값 선택·채점. 결과가 0.5211을 못 넘으면 다음 후보는 취약 행 가중/중복 학습
 - 트랙 F 기존 38건 완료 (2026-12-19): 124행, weak 103 / not_weak 21, 미확정 0, 추정 $52.14(트랙 F 합계 $94.51), 모두 claude-fable-5-2·high. 세 명 일치 0.742, kappa 0.561. 결과 Drive `trackF_out_train.zip`, 정답 `data/labels/train38_labels_trackF.jsonl`
 - 트랙 F test 완료 (2026-12-19): 248행(필수 90 + 추가 158), weak 86 / not_weak 162, 미확정 0, 추정 $42.37, 모두 claude-fable-5-2. 세 명 일치 0.811·0.848, kappa 0.813·0.837. 결과 Drive `trackF_out_extra.zip`, 해시·행 구성·인용 재검증 통과. 알려진 잡음: 취약을 넓게 잡는 경향, PA2·QA3은 비슷한 쟁점에서 판정이 엇갈림(고치지 않고 트랙 H와 비교)
 - test 정답 600행: `data/test15_labels_trackF.jsonl`(생성 `eval/build_test_labels.py`, Drive `data/labels/`에 사본). weak 146(합의 60 + 트랙 F 86) / not_weak 454. v1로 고정

@@ -1,0 +1,16 @@
+# G7 반복 1: 재학습 없이 r001 어댑터의 판정 기준(문턱값)만 바꾼다. colab/train.ipynb, RUN_ID = "r002-gemma4-e4b-threshold"
+# 비교 대상: r001-gemma4-e4b(같은 어댑터, 그리디 = 문턱값 0.5와 같음)와 b0-gemma4-e4b(학습 전 0.5211).
+# 바꾼 변수는 "판정 규칙" 하나: 그리디 → P(true) ≥ t, t는 valid에서 고름(eval/threshold.py).
+extends: [../config/base.yaml, ../../../configs/models/gemma4-e4b.yaml]
+run:
+  id: r002-gemma4-e4b-threshold
+  adapter_from: r001-gemma4-e4b      # 학습 없음. 이 run 폴더의 adapter를 그대로 씀
+  hypothesis: "r001은 취약 가능성 순서는 맞게 매기지만 기준이 너무 높아 재현율이 낮다. valid에서 고른 문턱값을 쓰면 F1이 학습 전 0.5211과 속성만 기준선 0.554를 넘고, 사건 하나씩 빼고 고른 문턱값(loco) F1도 0.5211을 넘는다"
+  changes: "판정 규칙만: 판정 자리 '{\"vulnerable\":' 뒤 ' true'/' false' 확률을 재서 P(true) ≥ t면 취약. 취약 행은 ' true'를 강제로 붙여 사유·근거 생성, 비취약 행은 학습 정답과 같은 고정 답. 어댑터·입력·채점기는 r001과 같음"
+  expected: "AUC 0.80 이상, 문턱값 0.05~0.3, valid F1 0.55~0.65, loco F1 0.50~0.60 [추정]. 1단계(확률) 약 25분, 2단계(취약 답 생성, 행당 약 54초) 행 수에 따라 1~2시간 [추정: r001 비취약 6.9초/행, 취약 53.9초/행]"
+decision:
+  prefix: '{"vulnerable":'
+  positive: ' true'
+  negative: ' false'
+  negative_output: '{"vulnerable": false, "rationale": "", "evidence": []}'   # train 비취약 정답·r001 비취약 답 모두 이 문자열
+  gen_min: 0.02

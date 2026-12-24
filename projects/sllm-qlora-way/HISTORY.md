@@ -328,3 +328,8 @@
 - run `runs/r003-gemma4-e4b-oversample.yaml`(가설·변경·예상 사전 등록), LEDGER planned. 바꾼 변수는 학습 데이터 구성 하나: train 취약 176행을 2번씩 넣어 1,005행 → 1,181행(취약 17.5% → 29.8%). 학습 설정은 r001과 같고(운영 설정 eval_every_steps만 148), 평가는 r002와 같은 판정 확률 + 문턱값 방식이라 r002와 바로 비교한다.
 - 코드: `sqw.train`에 `data.oversample {match, factor}`(train에만 적용) 추가, 테스트 37 통과. 노트북 기본 RUN_ID를 r003으로. 8번 셀은 `decision`이 있으면 이 run의 어댑터로 `sqw.predict_prob`을 돌린다.
 - 같은 모델·같은 길이 설정이라 스모크는 다시 하지 않는다. train 취약 행은 평균 8% 길다(문자 수 8,830 vs 전체 8,207).
+
+## 37. r003을 Kaggle에서 돌리기로 (2026-12-24)
+- 사용자: Colab으로는 어려워 Kaggle(본인 계정)에서 한다. 다른 계정은 쓰지 않는다(CLAUDE.md).
+- `colab/kaggle_train.ipynb` 고침: 기본 RUN_ID를 r003으로. 이미 학습이 끝난 결과를 붙이면 학습을 건너뛴다. `decision`이 있는 run은 5번 셀에서 `sqw.predict_prob`을 돌리고, 2단계는 세션 남은 시간(690분 기준) 안에서 멈춘다(다음 버전에서 이어감). 6번 셀은 predictions 폴더의 파일별 행 수를 보여 준다.
+- 데이터셋 확인값(셀 2 출력): train.jsonl 1,005행 sha256 252fddd0, valid.jsonl 273행 29d6f61f.

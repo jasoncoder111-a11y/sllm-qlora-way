@@ -192,12 +192,15 @@ KAGGLE_TRAIN_CELLS = [
 이어하기: 시간이 모자라 멈췄으면 Add Input으로 이 노트북의 지난 Output을 붙이고 다시 Save & Run All 합니다(체크포인트에서 이어감)."""),
     ("code", """# 1. 설정
 PROJECT = "sllm-qlora-way"
-RUN_ID = "r001-gemma4-e4b"     # projects/<PROJECT>/runs/<RUN_ID>.yaml
+RUN_ID = "r003-gemma4-e4b-oversample"   # projects/<PROJECT>/runs/<RUN_ID>.yaml
 SMOKE_STEPS = 0                # 0이면 본 학습. 스모크는 8(가장 긴 행부터 8 step)
 GIT_REF = "main"
 TIME_BUDGET_MIN = 600          # 학습이 이 시간을 넘으면 저장 후 멈춤(세션 12시간)
 REPO = "https://github.com/jasoncoder111-a11y/sllm-qlora-way"
+SESSION_MIN = 690              # 세션 12시간에서 설치·저장 여유를 뺀 값. 추론 2단계는 이 안에서 멈춤(다음 버전에서 이어감)
 INPUT, WORK, TMP = "/kaggle/input", "/kaggle/working", "/kaggle/tmp"
+import time
+T0 = time.time()
 assert not RUN_ID.startswith("b0-"), "b0- run은 kaggle_baseline.ipynb로 돌립니다"
 """),
     ("code", """# 2. 데이터와 지난 결과 찾기
@@ -256,17 +259,31 @@ def run_logged(cmd, log):
     for l in log.read_text(encoding="utf-8", errors="replace").splitlines()[shown:]:
         print(l, flush=True)
     return p.returncode
-cmd = [sys.executable, "-m", "sqw.train", "--config", CFG, "--run_dir", str(run_dir), "--project_root", f"{TMP}/proj",
-       "--time_budget_min", str(TIME_BUDGET_MIN)]
-if SMOKE_STEPS:
-    cmd += ["--max_steps", str(SMOKE_STEPS), "--longest_first"]
-rc = run_logged(cmd, run_dir / "train.log")
-print("학습 종료 코드", rc, "(0이면 정상)")
-"""),
-    ("code", """# 5. valid 추론 (스모크는 3행만, 어댑터를 붙여 생성이 되는지 확인)
 import json
 st = json.loads((run_dir / "status.json").read_text()) if (run_dir / "status.json").exists() else {}
 if st.get("state") == "trained" and (run_dir / "adapter").is_dir():
+    print("이미 학습 완료(step", st.get("step"), "): 학습 건너뛰고 추론으로")
+else:
+    cmd = [sys.executable, "-m", "sqw.train", "--config", CFG, "--run_dir", str(run_dir), "--project_root", f"{TMP}/proj",
+           "--time_budget_min", str(TIME_BUDGET_MIN)]
+    if SMOKE_STEPS:
+        cmd += ["--max_steps", str(SMOKE_STEPS), "--longest_first"]
+    rc = run_logged(cmd, run_dir / "train.log")
+    print("학습 종료 코드", rc, "(0이면 정상)")
+"""),
+    ("code", """# 5. valid 추론 (decision이 있는 run은 판정 확률 + 취약 답. 스모크는 3행만)
+import json
+import yaml
+st = json.loads((run_dir / "status.json").read_text()) if (run_dir / "status.json").exists() else {}
+DECISION = (yaml.safe_load(open(CFG, encoding="utf-8")) or {}).get("decision")
+left = SESSION_MIN - (time.time() - T0) / 60
+if st.get("state") == "trained" and (run_dir / "adapter").is_dir() and DECISION and not SMOKE_STEPS:
+    # 판정 확률 run: 1단계 확률(약 3.5초/행) + 2단계 취약 답 생성. 시간이 모자라면 2단계를 멈추고 다음 버전에서 이어감
+    print(f"남은 세션 시간 약 {left:.0f}분")
+    cmd = [sys.executable, "-m", "sqw.predict_prob", "--config", CFG, "--split", "valid", "--project_root", f"{TMP}/proj",
+           "--adapter", str(run_dir / "adapter"), "--out_dir", str(run_dir / "predictions"), "--time_budget_min", str(max(5, int(left)))]
+    print("추론 종료 코드", run_logged(cmd, run_dir / "predict.log"))
+elif st.get("state") == "trained" and (run_dir / "adapter").is_dir():
     cmd = [sys.executable, "-m", "sqw.predict", "--config", CFG, "--split", "valid", "--project_root", f"{TMP}/proj",
            "--adapter", str(run_dir / "adapter"), "--out", str(run_dir / "predictions/valid.jsonl")]
     if SMOKE_STEPS:
@@ -279,8 +296,8 @@ else:
 print((run_dir / "status.json").read_text() if (run_dir / "status.json").exists() else "status.json 없음")
 log = run_dir / "logs/train_log.jsonl"
 print("\\n".join(log.read_text().splitlines()[-6:]) if log.exists() else "train_log 없음")
-pred = run_dir / "predictions/valid.jsonl"
-print("예측", sum(1 for _ in open(pred, encoding="utf-8")) if pred.exists() else 0, "행")
+for pred in sorted((run_dir / "predictions").glob("*.jsonl")):
+    print("예측", pred.name, sum(1 for _ in open(pred, encoding="utf-8")), "행")
 pack = pathlib.Path(TMP, "pack", "runs", RUN_ID)
 shutil.rmtree(pack.parent.parent, ignore_errors=True)
 shutil.copytree(run_dir, pack, ignore=shutil.ignore_patterns("checkpoints"))

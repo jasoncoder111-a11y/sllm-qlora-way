@@ -333,3 +333,8 @@
 - 사용자: Colab으로는 어려워 Kaggle(본인 계정)에서 한다. 다른 계정은 쓰지 않는다(CLAUDE.md).
 - `colab/kaggle_train.ipynb` 고침: 기본 RUN_ID를 r003으로. 이미 학습이 끝난 결과를 붙이면 학습을 건너뛴다. `decision`이 있는 run은 5번 셀에서 `sqw.predict_prob`을 돌리고, 2단계는 세션 남은 시간(690분 기준) 안에서 멈춘다(다음 버전에서 이어감). 6번 셀은 predictions 폴더의 파일별 행 수를 보여 준다.
 - 데이터셋 확인값(셀 2 출력): train.jsonl 1,005행 sha256 252fddd0, valid.jsonl 273행 29d6f61f.
+
+## 38. r003 세션 1 (2026-12-25)
+- 사용자 원래 Kaggle 계정(주간 한도 리셋 뒤, 사용자 확인)에서 실행. `results (12).zip`의 `status.json`: paused_time_budget, 209/296 step, n_train 1,181(중복 넣기 로그 확인), 최대 8.67GB, 학습 36,000초.
+- step 148(1 epoch 끝) eval_loss 0.2329(eval 1,437.7초). r001 step 126 0.2177과는 학습 데이터 구성이 달라 바로 비교하지 않는다.
+- 다음: 같은 노트북에 이번 버전 Output을 Notebook Output으로 붙여 이어감(남은 87 step + 확률·취약 답 생성).

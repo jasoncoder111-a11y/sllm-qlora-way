@@ -3,8 +3,8 @@
 > 이 파일이 프로젝트의 단일 진실원(SSOT)이다. Claude는 작업 시작 시 이 파일과 `runs/LEDGER.md`부터 읽는다. 지난 과정은 `HISTORY.md`에 있다.
 
 ## 상태
-- 현재 단계: G3 완료(2026-12-21) → G4 스모크 통과 → `r001-gemma4-e4b` 학습 완료(valid F1 0.4324, 너무 보수적) → `r002-gemma4-e4b-threshold`(2026-12-24): r001 어댑터 + 문턱값 0.031619로 valid F1 0.7478, loco 0.7288, AUC 0.9496. 현재 최선 run
-- 다음 할 일: `r003-gemma4-e4b-oversample` 학습(사용자 승인 2026-12-24: 0.80을 향해 G7 반복 계속, test는 아껴 둠). Colab `train.ipynb` RUN_ID `r003-gemma4-e4b-oversample` → 7번 학습(600분에서 멈추면 같은 셀로 이어감) → 8번 확률·취약 답 생성 → 로컬 `eval/threshold.py`로 문턱값 선택·채점, r002와 비교
+- 현재 단계: G7 반복 중. `r003-gemma4-e4b-oversample`(2026-12-25): 취약 행 ×2 재학습 + 문턱값 0.112795로 valid F1 0.7895, loco 0.7788, AUC 0.9504. 현재 최선 run(r002 0.7478보다 +0.042, 차이 구간 -0.008~0.093)
+- 다음 할 일: 사용자 결정. (가) r003 설정(t 0.112795 고정)으로 test 최종 1회 채점(승인 필요, ROOT-101 포함·제외 함께) 또는 (나) G7 반복 더(후보: 1 epoch만 학습 — eval_loss가 2번째 epoch에 오름)
 - 트랙 F 기존 38건 완료 (2026-12-19): 124행, weak 103 / not_weak 21, 미확정 0, 추정 $52.14(트랙 F 합계 $94.51), 모두 claude-fable-5-2·high. 세 명 일치 0.742, kappa 0.561. 결과 Drive `trackF_out_train.zip`, 정답 `data/labels/train38_labels_trackF.jsonl`
 - 트랙 F test 완료 (2026-12-19): 248행(필수 90 + 추가 158), weak 86 / not_weak 162, 미확정 0, 추정 $42.37, 모두 claude-fable-5-2. 세 명 일치 0.811·0.848, kappa 0.813·0.837. 결과 Drive `trackF_out_extra.zip`, 해시·행 구성·인용 재검증 통과. 알려진 잡음: 취약을 넓게 잡는 경향, PA2·QA3은 비슷한 쟁점에서 판정이 엇갈림(고치지 않고 트랙 H와 비교)
 - test 정답 600행: `data/test15_labels_trackF.jsonl`(생성 `eval/build_test_labels.py`, Drive `data/labels/`에 사본). weak 146(합의 60 + 트랙 F 86) / not_weak 454. v1로 고정

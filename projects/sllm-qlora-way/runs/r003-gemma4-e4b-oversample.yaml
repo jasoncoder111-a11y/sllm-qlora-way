@@ -17,3 +17,4 @@ decision:
   negative: ' false'
   negative_output: '{"vulnerable": false, "rationale": "", "evidence": []}'
   gen_min: 0.02
+  threshold: 0.112795   # 2026-12-25 valid에서 고름(eval/threshold.py, metrics/r003-gemma4-e4b-oversample_valid_threshold.json). test에는 이 값 고정

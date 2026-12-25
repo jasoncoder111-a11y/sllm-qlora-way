@@ -73,7 +73,14 @@ st = json.loads(pathlib.Path(src_dir, "status.json").read_text()) if pathlib.Pat
 if RUN.get("decision"):  # 판정 확률 run: 확률(1단계) + 취약 답 생성(2단계). 끊기면 이 셀만 다시 실행
     assert st.get("state") == "trained" and os.path.isdir(adapter), f"{src_dir}에 학습 끝난 어댑터가 없습니다"
     for sp in PREDICT_SPLITS:
-        !cd /content/sqw && python -m sqw.predict_prob --config {CFG} --split {sp} --project_root {PROJ_DIR} --adapter {adapter} --out_dir {RUN_DIR}/predictions --time_budget_min {TIME_BUDGET_MIN}
+        gm = ""
+        if sp == "test":   # 최종 1회: valid에서 고른 문턱값이 있어야 하고, 그 이상인 행만 취약 답을 만든다
+            th = RUN["decision"].get("threshold")
+            assert th, "run 설정에 decision.threshold(valid에서 고른 값)가 없습니다"
+            import hashlib
+            print("test.jsonl sha256", hashlib.sha256(open(f"{PROJ_DIR}/data/test.jsonl", "rb").read()).hexdigest()[:16], "(FROZEN v1: d74b75ee19d17451)")
+            gm = f"--gen_min {th}"
+        !cd /content/sqw && python -m sqw.predict_prob --config {CFG} --split {sp} --project_root {PROJ_DIR} --adapter {adapter} --out_dir {RUN_DIR}/predictions --time_budget_min {TIME_BUDGET_MIN} {gm}
 elif not RUN_ID.startswith("b0-") and not (st.get("state") == "trained" and os.path.isdir(adapter)):
     print("학습이 끝나지 않아 추론을 건너뜀(어댑터 없이 돌리면 학습 전 모델 결과가 됨). 상태:", st.get("state"), "→ 7번 셀부터 다시")
 else:

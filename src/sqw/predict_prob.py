@@ -76,6 +76,8 @@ def main(argv=None) -> int:
     ap.add_argument("--project_root", default=None)
     ap.add_argument("--max_new_tokens", type=int, default=None)
     ap.add_argument("--time_budget_min", type=float, default=0, help="0이면 제한 없음. 넘으면 2단계를 멈춤")
+    ap.add_argument("--gen_min", type=float, default=None,
+                    help="decision.gen_min 대신. test처럼 문턱값이 이미 정해졌으면 그 값을 주어 필요한 행만 생성")
     a = ap.parse_args(argv)
     started = time.time()
 
@@ -84,7 +86,7 @@ def main(argv=None) -> int:
     for k in ("prefix", "positive", "negative"):
         if not dec.get(k):
             raise SystemExit(f"run 설정에 decision.{k}가 없습니다")
-    gen_min = float(dec.get("gen_min", 0.02))
+    gen_min = float(a.gen_min if a.gen_min is not None else dec.get("gen_min", 0.02))
     neg_out = dec.get("negative_output")
     if not neg_out:
         raise SystemExit("decision.negative_output이 없습니다(음성 답 생성은 아직 지원하지 않음)")

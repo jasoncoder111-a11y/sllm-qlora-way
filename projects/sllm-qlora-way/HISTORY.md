@@ -354,3 +354,7 @@
 
 ## 41. Colab 7번 셀: 학습 끝난 run이면 건너뜀 (2026-12-25)
 - test 채점 준비 중 발견: Colab 7번 셀은 학습 완료 여부를 보지 않아, 체크포인트 없이 어댑터만 있는 run(r003을 Kaggle에서 옮겨 옴)에서 실행하면 처음부터 다시 학습할 수 있었다. 사용자에게 7번을 건너뛰도록 안내했고(실행 전), Kaggle 노트북처럼 state trained + adapter가 있으면 건너뛰게 고쳤다.
+
+## 42. 15건 자료 저장소를 GitHub 비공개로 (2026-12-25)
+- 사용자 요청·선택: 로컬 `opis-test15`(ROOT-101~115 3-AI 판정·정답 행렬·전처리 문단, PDF 제외, 커밋 94개)를 비공개 저장소 https://github.com/jasoncoder111-a11y/opis-test15 (기본 브랜치 test15)에 올렸다. test 정답이라 공개하지 않는다. 추적되지 않던 `exports/test15/review/`(검수 엑셀 등)는 올리지 않았다.
+- 38건 3-AI 판정은 기존대로 https://github.com/worldinyj/opis-gold-benchmarks (공개). 최종 정답 jsonl은 Drive `data/labels/`.

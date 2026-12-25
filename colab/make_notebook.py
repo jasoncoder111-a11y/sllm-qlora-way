@@ -57,8 +57,12 @@ CFG = f"/content/sqw/projects/{PROJECT}/runs/{RUN_ID}.yaml"
 RUN = yaml.safe_load(open(CFG, encoding="utf-8"))
 ADAPTER_FROM = (RUN.get("run") or {}).get("adapter_from")   # 다른 run의 어댑터를 그대로 쓰는 run(학습 없음)
 extra = f"--max_steps {SMOKE_STEPS}" if SMOKE_STEPS else ""
+import json, pathlib
+_st = json.loads(pathlib.Path(RUN_DIR, "status.json").read_text()) if pathlib.Path(RUN_DIR, "status.json").exists() else {}
 if RUN_ID.startswith("b0-") or ADAPTER_FROM:
     print("학습 없는 run: 학습 건너뜀", f"(어댑터: {ADAPTER_FROM})" if ADAPTER_FROM else "")
+elif _st.get("state") == "trained" and os.path.isdir(f"{RUN_DIR}/adapter"):
+    print("이미 학습 완료(step", _st.get("step"), "): 학습 건너뜀. 8번 셀로")   # 체크포인트 없이 다시 돌면 처음부터 학습함
 else:
     !cd /content/sqw && python -m sqw.train --config {CFG} --run_dir {RUN_DIR} --project_root {PROJ_DIR} --time_budget_min {TIME_BUDGET_MIN} {extra}
 """),

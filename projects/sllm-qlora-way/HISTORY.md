@@ -351,3 +351,6 @@
 - 문턱값을 r003 설정에 기록: `decision.threshold: 0.112795`(valid에서 고른 값). test에는 이 값을 그대로 쓴다(`eval/threshold.py --fixed 0.112795`).
 - `sqw.predict_prob --gen_min` 추가: test에서는 문턱값 이상인 행만 취약 답을 만든다(그 아래 행은 판정에 쓰이지 않음). Colab 8번 셀은 test일 때 threshold가 없으면 멈추고, test.jsonl sha256 앞 16자를 FROZEN v1 값과 함께 보여 준다.
 - test.jsonl은 Kaggle에 올리지 않기로 했으므로 Colab(Drive)에서 돌린다. 로컬 확인: Drive test.jsonl 600행, sha256 d74b75ee…, scorer.py·opis_ta.py·taxonomy.json 해시 모두 FROZEN v1과 같음. 테스트 37 통과.
+
+## 41. Colab 7번 셀: 학습 끝난 run이면 건너뜀 (2026-12-25)
+- test 채점 준비 중 발견: Colab 7번 셀은 학습 완료 여부를 보지 않아, 체크포인트 없이 어댑터만 있는 run(r003을 Kaggle에서 옮겨 옴)에서 실행하면 처음부터 다시 학습할 수 있었다. 사용자에게 7번을 건너뛰도록 안내했고(실행 전), Kaggle 노트북처럼 state trained + adapter가 있으면 건너뛰게 고쳤다.

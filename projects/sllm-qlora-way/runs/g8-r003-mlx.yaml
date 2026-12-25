@@ -1,0 +1,15 @@
+# G8 배포 형태 재평가: r003(최종 모델)을 웹앱이 쓰는 형태 그대로(맥 MLX 4bit + LoRA) valid로 다시 잰다. 학습 없음.
+# 실행: 이 맥에서 `python -m sqw.export_mlx`(PEFT → mlx-lm 어댑터) → `python -m sqw.predict_prob_mlx` → eval/threshold.py.
+# 바뀌는 것은 실행 형태 하나: 베이스 google/gemma-4-E4B-it-qat-q4_0-unquantized를 bitsandbytes NF4로(CUDA, 학습·r003 평가) →
+# mlx-community/gemma-4-E4B-it-qat-4bit(MLX 4bit, M2 24GB). 어댑터 값·입력·판정 계산·문턱값은 같다.
+extends: [r003-gemma4-e4b-oversample.yaml]
+run:
+  id: g8-r003-mlx
+  hypothesis: "배포 형태(MLX 4bit)로 바꿔도 문턱값 0.112795 고정 valid F1이 r003 0.7895에서 ±0.03 안이고 AUC는 0.9504에서 ±0.01 안이다"
+  changes: "실행 형태만: CUDA bitsandbytes NF4 → 맥 MLX 4bit(mlx-lm 0.32.2, mlx 0.32.5). 어댑터는 같은 값을 mlx-lm 형식으로 바꾼 것(516텐서, scale 2.0)"
+  expected: "F1 0.76~0.82, AUC 0.94~0.96 [추정]. 스모크 3행 p 차이 최대 약 3배(0.0039→0.0128), 1단계 약 40초/행, 2단계 약 35초/행, 최대 7.4GB → 1단계 약 3시간 + 2단계 약 45분 [추정]"
+deploy:
+  model: mlx-community/gemma-4-E4B-it-qat-4bit
+  model_revision: 0f35c6f6d386f7f74e628bd7c6526ce531212300   # 이 맥 HF 캐시 스냅샷
+  runtime: mlx-lm 0.32.2 / mlx 0.32.5, Apple M2 24GB
+  threshold: 0.112795

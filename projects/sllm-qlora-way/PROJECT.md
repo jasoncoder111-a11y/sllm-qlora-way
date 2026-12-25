@@ -4,7 +4,7 @@
 
 ## 상태
 - 현재 단계: test v1 최종 채점 완료(2026-12-25). 최종 모델 r003(Gemma 4 E4B QLoRA, 취약 행 ×2, 문턱값 0.112795): test F1 0.6966(CI 0.6623~0.7255), ROOT-101 제외 0.7011. valid 0.7895. 목표 0.80 미달. test v1은 사용 끝(다시 채점·선택에 쓰지 않음)
-- 다음 할 일: 사용자 결정. 후보: G8 배포 형태로 재평가(병합·양자화 후 valid), 사람 검수(트랙 H)로 정답 v2를 만든 뒤 새 test로 재평가, AI 검수단 정답 행의 오류 분석
+- 다음 할 일: G8 배포 형태 재평가 `g8-r003-mlx` 진행 중(사용자 승인 2026-12-26, 맥 MLX에서 valid). 끝나면 사람 검수(트랙 H) 정답 v2, 오류 분석. 웹앱 MLX 서버는 입력 4,096토큰을 넘으면 거절하는데 valid 입력은 273행 중 239행이 넘는다(중간 5,689, 최대 6,468 토큰): 웹앱 연결 전 맞춰야 함
 - 트랙 F 기존 38건 완료 (2026-12-19): 124행, weak 103 / not_weak 21, 미확정 0, 추정 $52.14(트랙 F 합계 $94.51), 모두 claude-fable-5-2·high. 세 명 일치 0.742, kappa 0.561. 결과 Drive `trackF_out_train.zip`, 정답 `data/labels/train38_labels_trackF.jsonl`
 - 트랙 F test 완료 (2026-12-19): 248행(필수 90 + 추가 158), weak 86 / not_weak 162, 미확정 0, 추정 $42.37, 모두 claude-fable-5-2. 세 명 일치 0.811·0.848, kappa 0.813·0.837. 결과 Drive `trackF_out_extra.zip`, 해시·행 구성·인용 재검증 통과. 알려진 잡음: 취약을 넓게 잡는 경향, PA2·QA3은 비슷한 쟁점에서 판정이 엇갈림(고치지 않고 트랙 H와 비교)
 - test 정답 600행: `data/test15_labels_trackF.jsonl`(생성 `eval/build_test_labels.py`, Drive `data/labels/`에 사본). weak 146(합의 60 + 트랙 F 86) / not_weak 454. v1로 고정

@@ -68,3 +68,21 @@ def test_oversample():
     assert oversample(rows, None) == rows
     out = oversample(rows, {"match": '"vulnerable": true', "factor": 3})
     assert len(out) == 4 and sum('true' in r["messages"][-1]["content"] for r in out) == 3
+
+
+def test_mlx_helpers_match():
+    from sqw import predict_prob_mlx as M
+    probs = {"a": 0.9, "b": 0.5, "c": 0.1, "d": 0.01}
+    for g in ({"a", "b", "c"}, {"a"}, set()):
+        assert M.p_cut(probs, g, 0.02) == p_cut(probs, g, 0.02)
+
+
+def test_export_mlx():
+    import numpy as np
+    from sqw.export_mlx import convert
+    t = {"base_model.model.model.language_model.layers.3.self_attn.q_proj.lora_A.weight": np.ones((4, 10), np.float32),
+         "base_model.model.model.language_model.layers.3.self_attn.q_proj.lora_B.weight": np.ones((6, 4), np.float32)}
+    out, cfg = convert(t, {"peft_type": "LORA", "r": 4, "lora_alpha": 8})
+    assert out["language_model.model.layers.3.self_attn.q_proj.lora_a"].shape == (10, 4)
+    assert out["language_model.model.layers.3.self_attn.q_proj.lora_b"].shape == (4, 6)
+    assert cfg["lora_parameters"]["scale"] == 2.0 and cfg["lora_parameters"]["keys"] == ["self_attn.q_proj"]
